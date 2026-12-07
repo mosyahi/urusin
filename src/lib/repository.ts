@@ -144,11 +144,28 @@ function mapLifeEventRow(row: LifeEventRow): LifeEventBundle {
   };
 }
 
+function mergeByKey<T>(
+  baseItems: T[],
+  remoteItems: T[] | null,
+  getKey: (item: T) => string
+): T[] {
+  if (!remoteItems || remoteItems.length === 0) return baseItems;
+  const byKey = new Map<string, T>();
+  for (const item of baseItems) {
+    byKey.set(getKey(item), item);
+  }
+  // Data dari Supabase selalu menjadi prioritas utama jika key sudah ada
+  for (const item of remoteItems) {
+    byKey.set(getKey(item), item);
+  }
+  return Array.from(byKey.values());
+}
+
 /**
  * Data Access Layer (Repository) berbasis Next.js 16 `"use cache"`.
  * - Jika env Supabase aktif: membaca dari PostgREST Supabase, di-cache berjam-jam,
- *   dan tetap fallback aman ke `src/data` bila Supabase sedang paused/offline.
- * - Jika env Supabase belum diisi: langsung menyajikan data statis lokal (0 latensi).
+ *   dan menggabungkan item statis baru yang belum di-seed tanpa menghilangkan update DB.
+ * - Jika env Supabase belum diisi / paused: langsung menyajikan data statis lokal (0 latensi).
  */
 
 export async function getAllServices(): Promise<BureaucracyService[]> {
@@ -160,10 +177,11 @@ export async function getAllServices(): Promise<BureaucracyService[]> {
     "services",
     "select=*&is_published=eq.true&order=sort_order.asc,slug.asc"
   );
-  if (rows && rows.length > 0) {
-    return rows.map(mapServiceRow);
-  }
-  return SERVICES;
+  return mergeByKey(
+    SERVICES,
+    rows ? rows.map(mapServiceRow) : null,
+    (item) => item.slug
+  );
 }
 
 export async function getServiceBySlug(
@@ -186,10 +204,11 @@ export async function getAllRegions(): Promise<RegionInfo[]> {
     "regions",
     "select=code,name,level,short_label,parent_code,note&is_active=eq.true&order=sort_order.asc,name.asc"
   );
-  if (rows && rows.length > 0) {
-    return rows.map(mapRegionRow);
-  }
-  return REGIONS;
+  return mergeByKey(
+    REGIONS,
+    rows ? rows.map(mapRegionRow) : null,
+    (item) => item.code
+  );
 }
 
 export async function getRegionByCode(code: RegionCode): Promise<RegionInfo> {
@@ -206,10 +225,11 @@ export async function getAllRegionalOverrides(): Promise<RegionalOverride[]> {
     "service_regional_overrides",
     "select=*&is_published=eq.true"
   );
-  if (rows && rows.length > 0) {
-    return rows.map(mapOverrideRow);
-  }
-  return REGIONAL_OVERRIDES;
+  return mergeByKey(
+    REGIONAL_OVERRIDES,
+    rows ? rows.map(mapOverrideRow) : null,
+    (item) => `${item.serviceSlug}:${item.regionCode}`
+  );
 }
 
 export async function getOverridesForService(
@@ -223,14 +243,8 @@ export async function getOverridesForService(
     `overrides:${serviceSlug}`
   );
 
-  const rows = await supabaseSelect<OverrideRow>(
-    "service_regional_overrides",
-    `select=*&is_published=eq.true&service_slug=eq.${encodeURIComponent(serviceSlug)}`
-  );
-  if (rows) {
-    return rows.map(mapOverrideRow);
-  }
-  return REGIONAL_OVERRIDES.filter((item) => item.serviceSlug === serviceSlug);
+  const allOverrides = await getAllRegionalOverrides();
+  return allOverrides.filter((item) => item.serviceSlug === serviceSlug);
 }
 
 export async function getAllLifeEvents(): Promise<LifeEventBundle[]> {
@@ -242,10 +256,11 @@ export async function getAllLifeEvents(): Promise<LifeEventBundle[]> {
     "life_events",
     "select=*&is_published=eq.true&order=sort_order.asc,slug.asc"
   );
-  if (rows && rows.length > 0) {
-    return rows.map(mapLifeEventRow);
-  }
-  return LIFE_EVENTS;
+  return mergeByKey(
+    LIFE_EVENTS,
+    rows ? rows.map(mapLifeEventRow) : null,
+    (item) => item.slug
+  );
 }
 
 export async function getLifeEventBySlug(

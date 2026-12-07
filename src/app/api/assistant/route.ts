@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { answerBureaucracyQuestion } from "@/lib/assistant";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import {
   getAllLifeEvents,
   getAllRegionalOverrides,
@@ -13,6 +14,20 @@ interface AssistantRequest {
 }
 
 export async function POST(request: Request) {
+  const limit = checkRateLimit("assistant", getClientIp(request), 40, 60_000);
+  if (!limit.allowed) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: `Terlalu banyak pertanyaan dalam waktu singkat. Coba lagi dalam ${limit.retryAfterSec} detik.`,
+      },
+      {
+        status: 429,
+        headers: { "Retry-After": String(limit.retryAfterSec) },
+      }
+    );
+  }
+
   let body: AssistantRequest;
   try {
     body = (await request.json()) as AssistantRequest;

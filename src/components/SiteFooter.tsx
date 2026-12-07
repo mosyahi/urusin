@@ -58,6 +58,14 @@ export function SiteFooter() {
                   Panduan Dompet Hilang
                 </Link>
               </li>
+              <li>
+                <Link
+                  href="/layanan/cara-menjadi-wni"
+                  className="hover:text-[#b42318] hover:underline"
+                >
+                  Cara Menjadi WNI (UU 12/2006)
+                </Link>
+              </li>
             </ul>
           </div>
         </div>

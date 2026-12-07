@@ -376,4 +376,28 @@ export const REGIONAL_OVERRIDES: RegionalOverride[] = [
     summary:
       "Pencatatan Akta Kelahiran warga Kota Denpasar diajukan daring melalui Taring Dukcapil dan langsung terintegrasi dengan pembaruan KK.",
   },
+
+  // ================= KALIMANTAN TIMUR & BALIKPAPAN =================
+  {
+    serviceSlug: "ktp-elektronik",
+    regionCode: "kota-balikpapan",
+    localPortalName: "Disdukcapil Kota Balikpapan",
+    localPortalUrl: "https://capil.balikpapan.go.id/",
+    summary:
+      "Warga Kota Balikpapan dapat mengajukan layanan adminduk secara daring melalui portal Disdukcapil Kota Balikpapan atau datang ke loket Kecamatan dan MPP Balikpapan.",
+    mppNote:
+      "Mal Pelayanan Publik (MPP) Kota Balikpapan melayani lintas instansi termasuk Dukcapil, Samsat, dan perizinan.",
+  },
+
+  // ================= SULAWESI SELATAN & MAKASSAR =================
+  {
+    serviceSlug: "ktp-elektronik",
+    regionCode: "kota-makassar",
+    localPortalName: "Disdukcapil Kota Makassar",
+    localPortalUrl: "https://dukcapil.makassarkota.go.id/",
+    summary:
+      "Warga Kota Makassar mengurus KTP-el melalui layanan daring Disdukcapil Kota Makassar, loket pelayanan di Kecamatan, atau gerai MPP Kota Makassar.",
+    mppNote:
+      "Tersedia layanan terpadu di Mal Pelayanan Publik (MPP) Kota Makassar (Jl. Slamet Riyadi).",
+  },
 ];

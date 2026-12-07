@@ -2163,4 +2163,231 @@ export const SERVICES: BureaucracyService[] = [
       "Untuk balik nama waris, ahli waris dapat mengajukan Surat Keterangan Bebas (SKB) PPh Waris di KPP (gratis) agar tidak dikenakan PPh 2,5%.",
     ],
   },
+
+  {
+    slug: "cara-menjadi-wni",
+    name: "Cara Menjadi WNI (Pewarganegaraan)",
+    shortName: "Cara Jadi WNI",
+    category: "kependudukan",
+    agency: "Ditjen AHU Kemenkum & Ditjen Imigrasi",
+    summary:
+      "Bukan cuma buat pemain naturalisasi Timnas — panduan resmi dan valid menurut UU No. 12 Tahun 2006 tentang syarat, jalur pewarganegaraan, dan tarif PNBP untuk menjadi Warga Negara Indonesia.",
+    keywords: [
+      "wni",
+      "cara menjadi wni",
+      "cara jadi wni",
+      "naturalisasi",
+      "pewarganegaraan",
+      "kewarganegaraan",
+      "timnas",
+      "wna",
+      "sake",
+      "ahu",
+      "pasal 8",
+      "pasal 19",
+      "pasal 20",
+    ],
+    estimatedTime: "3–6 bulan proses verifikasi hingga sumpah WNI",
+    priceSummary: "PNBP Rp1 Juta – Rp50 Juta (tergantung jalur)",
+    isFreeBase: false,
+    lastVerified: "Desember 2026",
+    officialSources: [
+      {
+        label: "UU No. 12 Tahun 2006 tentang Kewarganegaraan Republik Indonesia",
+        url: "https://ahu.go.id/",
+      },
+      {
+        label: "PP No. 28 Tahun 2019 (Tarif PNBP Kewarganegaraan Kemenkumham)",
+        url: "https://ahu.go.id/",
+      },
+      {
+        label: "Portal SAKE — Sistem Administrasi Kewarganegaraan Elektronik",
+        url: "https://sake.ahu.go.id/",
+      },
+    ],
+    questions: [
+      {
+        id: "jalur",
+        label: "Lewat jalur resmi mana pengajuan menjadi WNI?",
+        defaultValue: "naturalisasi_murni",
+        options: [
+          {
+            value: "naturalisasi_murni",
+            label: "Pewarganegaraan Biasa (Pasal 8 UU 12/2006)",
+            hint: "WNA yang sudah tinggal 5 thn berturut-turut / 10 thn tidak berturut-turut di RI",
+          },
+          {
+            value: "perkawinan",
+            label: "Menikah dengan WNI (Pasal 19 UU 12/2006)",
+            hint: "Kawin sah dengan WNI & memenuhi syarat tinggal di Indonesia",
+          },
+          {
+            value: "berjasa_timnas",
+            label: "Jalur Khusus Berjasa / Atlet Timnas (Pasal 20)",
+            hint: "Diusulkan kementerian/lembaga terkait dengan pertimbangan DPR RI",
+          },
+          {
+            value: "anak_ganda",
+            label: "Anak Kewarganegaraan Ganda Memilih WNI (Pasal 6)",
+            hint: "Anak perkawinan campur usia 18–21 tahun yang memilih WNI",
+          },
+        ],
+      },
+    ],
+    requirements: [
+      {
+        id: "wni-usia-tinggal",
+        title: "Berusia minimal 18 tahun atau sudah kawin + KITAP/KITAS & bukti tinggal di RI",
+        detail:
+          "Syarat tinggal resmi: minimal 5 tahun berturut-turut atau 10 tahun tidak berturut-turut di wilayah NKRI (SKIM dari Imigrasi).",
+        kind: "asli",
+        when: { jalur: ["naturalisasi_murni", "perkawinan"] },
+      },
+      {
+        id: "wni-bahasa-pancasila",
+        title: "Mampu berbahasa Indonesia serta mengakui Pancasila & UUD 1945",
+        detail:
+          "Wajib dibuktikan melalui wawancara verifikasi di Kanwil Kementerian Hukum setempat (termasuk hapal dasar negara & lagu kebangsaan).",
+        kind: "lainnya",
+        when: { jalur: ["naturalisasi_murni", "perkawinan"] },
+      },
+      {
+        id: "wni-skck",
+        title: "SKCK dari Kepolisian RI (tidak pernah dipidana penjara ≥ 1 tahun)",
+        kind: "asli",
+        sourceServiceSlug: "skck",
+        when: { jalur: ["naturalisasi_murni", "perkawinan", "berjasa_timnas"] },
+      },
+      {
+        id: "wni-sehat",
+        title: "Surat keterangan sehat jasmani dan rohani dari rumah sakit pemerintah",
+        kind: "asli",
+        when: { jalur: ["naturalisasi_murni", "perkawinan"] },
+      },
+      {
+        id: "wni-penghasilan",
+        title: "Surat keterangan pekerjaan & penghasilan tetap (atau bukti usaha/pajak)",
+        detail: "Membuktikan pemohon mampu hidup mandiri dan tidak menjadi beban negara.",
+        kind: "asli",
+        when: { jalur: "naturalisasi_murni" },
+      },
+      {
+        id: "wni-buku-nikah",
+        title: "Kutipan Akta Perkawinan / Buku Nikah sah + KTP & KK pasangan WNI",
+        kind: "asli",
+        when: { jalur: "perkawinan" },
+      },
+      {
+        id: "wni-surat-kedutaan",
+        title: "Surat keterangan dari kedutaan negara asal bahwa tidak menjadi berkewarganegaraan ganda",
+        detail:
+          "Indonesia menganut asas kewarganegaraan tunggal bagi orang dewasa — setelah resmi jadi WNI, paspor asing wajib dikembalikan dalam 14 hari.",
+        kind: "asli",
+        when: { jalur: ["naturalisasi_murni", "perkawinan"] },
+      },
+      {
+        id: "wni-usulan-lembaga",
+        title: "Surat usulan resmi dari pimpinan Kementerian / Lembaga / Federasi (mis. Kemenpora & PSSI)",
+        detail:
+          "Jalur Pasal 20 tidak diajukan sendiri secara bebas, melainkan diusulkan negara/kementerian atas dasar jasa luar biasa atau kepentingan negara, lalu dimintakan pertimbangan DPR RI.",
+        kind: "asli",
+        when: { jalur: "berjasa_timnas" },
+      },
+      {
+        id: "wni-affidavit",
+        title: "Akta Kelahiran, Paspor, & Sertifikat Kewarganegaraan Ganda Terbatas (Affidavit)",
+        detail:
+          "Diajukan paling lambat 3 tahun setelah anak berusia 18 tahun (maksimal usia 21 tahun).",
+        kind: "asli",
+        when: { jalur: "anak_ganda" },
+      },
+      {
+        id: "wni-pasfoto",
+        title: "Pasfoto terbaru 4x6 berlatar merah (6 lembar) + unggah digital di SAKE AHU",
+        kind: "digital",
+      },
+    ],
+    steps: [
+      {
+        id: "wni-step-sake",
+        title: "Ajukan permohonan & bayar kode billing PNBP di portal SAKE AHU",
+        description:
+          "Pendaftaran pewarganegaraan dilakukan secara daring melalui Sistem Administrasi Kewarganegaraan Elektronik (sake.ahu.go.id) dengan melampirkan seluruh dokumen terjemahan tersumpah (jika berbahasa asing).",
+        channel: "online",
+        linkLabel: "Buka Portal SAKE AHU",
+        linkUrl: "https://sake.ahu.go.id/",
+        when: { jalur: ["naturalisasi_murni", "perkawinan", "anak_ganda"] },
+        tip: "Pastikan dokumen dari luar negeri sudah dilegalisasi Apostille / kedutaan dan diterjemahkan oleh penerjemah tersumpah resmi.",
+      },
+      {
+        id: "wni-step-timnas",
+        title: "Pengusulan oleh Kementerian terkait → Pertimbangan DPR RI → Keppres",
+        description:
+          "Untuk jalur Pasal 20 (seperti atlet Timnas atau tokoh berjasa), menteri terkait mengajukan usulan ke Presiden melalui Menteri Hukum, lalu dibahas di Komisi DPR RI sebelum Presiden menerbitkan Keputusan Presiden (Keppres).",
+        channel: "offline",
+        when: { jalur: "berjasa_timnas" },
+        tip: "Inilah alasan mengapa proses naturalisasi pemain Timnas selalu melewati rapat kerja DPR RI sebelum pengucapan sumpah WNI!",
+      },
+      {
+        id: "wni-step-verifikasi",
+        title: "Verifikasi berkas & wawancara di Kanwil Kemenkum Provinsi",
+        description:
+          "Pemohon menghadiri verifikasi fisik dan wawancara bahasa Indonesia, wawasan kebangsaan (Pancasila & UUD 1945), serta pengecekan berkas oleh tim verifikator gabungan.",
+        channel: "offline",
+        when: { jalur: ["naturalisasi_murni", "perkawinan"] },
+      },
+      {
+        id: "wni-step-sumpah",
+        title: "Pengucapan Sumpah / Janji Setia & Pengembalian Dokumen WNA",
+        description:
+          "Setelah Keppres / SK Menteri terbit, pemohon mengucapkan sumpah setia kepada NKRI di hadapan pejabat berwenang (maks. 3 bulan setelah pemberitahuan), lalu mengembalikan paspor & dokumen imigrasi asing maksimal 14 hari setelah sumpah.",
+        channel: "offline",
+      },
+      {
+        id: "wni-step-adminduk",
+        title: "Selamat resmi jadi WNI! Lanjut urus KK, e-KTP, dan Paspor RI",
+        description:
+          "Berbekal Berita Acara Sumpah dan SK Pewarganegaraan, daftarkan NIK WNI di Disdukcapil untuk menerbitkan Kartu Keluarga & e-KTP, lalu ajukan Paspor RI lewat M-Paspor.",
+        channel: "offline",
+      },
+    ],
+    fees: [
+      {
+        id: "wni-pnbp-pasal8",
+        label: "PNBP Permohonan Pewarganegaraan Biasa — Pasal 8 (PP 28/2019)",
+        amount: 50000000,
+        note: "Tarif resmi negara disetor lewat SIMPONI / kode billing AHU.",
+        isOfficialPnbp: true,
+        when: { jalur: "naturalisasi_murni" },
+      },
+      {
+        id: "wni-pnbp-pasal19",
+        label: "PNBP Pernyataan Menjadi WNI Jalur Perkawinan — Pasal 19 (PP 28/2019)",
+        amount: 15000000,
+        note: "Tarif resmi negara untuk WNA yang menikah sah dengan WNI.",
+        isOfficialPnbp: true,
+        when: { jalur: "perkawinan" },
+      },
+      {
+        id: "wni-pnbp-pasal20",
+        label: "PNBP Pewarganegaraan Jalur Berjasa / Kepentingan Negara — Pasal 20 (PP 28/2019)",
+        amount: 2500000,
+        note: "Tarif resmi pemberian pewarganegaraan Pasal 20 sesuai Lampiran PP No. 28 Tahun 2019.",
+        isOfficialPnbp: true,
+        when: { jalur: "berjasa_timnas" },
+      },
+      {
+        id: "wni-pnbp-anak",
+        label: "PNBP Permohonan Memilih WNI bagi Anak Berkewarganegaraan Ganda (PP 28/2019)",
+        amount: 1000000,
+        note: "Tarif resmi pernyataan memilih kewarganegaraan RI.",
+        isOfficialPnbp: true,
+        when: { jalur: "anak_ganda" },
+      },
+    ],
+    fieldTips: [
+      "Kalau Anda sebenarnya sudah WNI sejak lahir tapi cuma bingung urus dokumen sehari-hari, Anda tidak perlu bayar Rp50 juta — cukup kembali ke beranda dan pilih e-KTP, KK, SIM, atau Paspor 😉",
+      "Untuk WNI yang pernah kehilangan kewarganegaraan RI dan ingin kembali menjadi WNI (Pasal 32 UU 12/2006), tersedia jalur khusus 'Memperoleh Kembali Kewarganegaraan RI' di portal SAKE AHU.",
+    ],
+  },
 ];

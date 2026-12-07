@@ -205,4 +205,40 @@ export const REGIONS: RegionInfo[] = [
     parentCode: "prov-bali",
     note: "Integrasi Taring Dukcapil Kota Denpasar dan MPP Graha Sewaka Dharma.",
   },
+
+  // ================= KALIMANTAN TIMUR =================
+  {
+    code: "prov-kalimantan-timur",
+    name: "Kalimantan Timur",
+    level: "provinsi",
+    shortLabel: "Kalimantan Timur",
+    parentCode: "nasional",
+    note: "Mencakup layanan Bapenda Provinsi Kalimantan Timur.",
+  },
+  {
+    code: "kota-balikpapan",
+    name: "Kota Balikpapan",
+    level: "kota",
+    shortLabel: "Kota Balikpapan",
+    parentCode: "prov-kalimantan-timur",
+    note: "Layanan Disdukcapil Kota Balikpapan dan Mal Pelayanan Publik (MPP) Balikpapan.",
+  },
+
+  // ================= SULAWESI SELATAN =================
+  {
+    code: "prov-sulawesi-selatan",
+    name: "Sulawesi Selatan",
+    level: "provinsi",
+    shortLabel: "Sulawesi Selatan",
+    parentCode: "nasional",
+    note: "Mencakup layanan Bapenda Provinsi Sulawesi Selatan.",
+  },
+  {
+    code: "kota-makassar",
+    name: "Kota Makassar",
+    level: "kota",
+    shortLabel: "Kota Makassar",
+    parentCode: "prov-sulawesi-selatan",
+    note: "Layanan Disdukcapil Kota Makassar dan Mal Pelayanan Publik (MPP) Makassar.",
+  },
 ];

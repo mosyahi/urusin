@@ -44,6 +44,45 @@ function normalize(input: string): string {
     .trim();
 }
 
+/**
+ * Kata sifat/kondisi umum yang TIDAK BOLEH memicu kecocokan layanan sendirian
+ * (mencegah false positive seperti "atm hilang" -> e-KTP).
+ */
+const GENERIC_MODIFIERS = new Set([
+  "hilang",
+  "ilang",
+  "rusak",
+  "baru",
+  "perpanjang",
+  "pindah",
+  "pindah domisili",
+  "domisili",
+  "bayi",
+  "lahir",
+  "bayi lahir",
+  "bayi baru lahir",
+  "menikah",
+  "kerja",
+  "fresh graduate",
+  "resign",
+  "phk",
+  "waris",
+  "online",
+  "dukcapil",
+  "polisi",
+  "percepatan",
+  "same day",
+  "cetak mandiri",
+  "mandiri",
+  "kuliner",
+  "halal",
+  "toko online",
+  "lamar kerja",
+  "cpns",
+  "bumn",
+  "visa",
+]);
+
 const REGION_ALIASES: Array<{ pattern: RegExp; code: RegionCode }> = [
   { pattern: /\btebet\b/, code: "kec-tebet-jaksel" },
   { pattern: /\b(jakarta selatan|jaksel)\b/, code: "kota-jakarta-selatan" },
@@ -67,6 +106,10 @@ const REGION_ALIASES: Array<{ pattern: RegExp; code: RegionCode }> = [
   { pattern: /\b(sumatera utara|sumut)\b/, code: "prov-sumatera-utara" },
   { pattern: /\bdenpasar\b/, code: "kota-denpasar" },
   { pattern: /\bbali\b/, code: "prov-bali" },
+  { pattern: /\bbalikpapan\b/, code: "kota-balikpapan" },
+  { pattern: /\b(kalimantan timur|kaltim)\b/, code: "prov-kalimantan-timur" },
+  { pattern: /\bmakassar\b/, code: "kota-makassar" },
+  { pattern: /\b(sulawesi selatan|sulsel)\b/, code: "prov-sulawesi-selatan" },
 ];
 
 function detectRegion(
@@ -80,7 +123,6 @@ function detectRegion(
       return code;
     }
   }
-  // Coba cocokkan langsung dengan nama wilayah di Supabase (untuk daerah baru)
   const sorted = [...regions]
     .filter((r) => r.code !== "nasional")
     .sort((a, b) => b.name.length - a.name.length);
@@ -97,19 +139,115 @@ function detectLifeEvent(
   normQuery: string,
   lifeEvents: LifeEventBundle[]
 ): LifeEventBundle | undefined {
-  if (/\bdompet\b.*\b(hilang|ilang|kecopetan)\b|\b(hilang|ilang)\b.*\bdompet\b/.test(normQuery)) {
+  if (
+    /\bdompet\b.*\b(hilang|ilang|kecopetan|jatuh)\b|\b(hilang|ilang|kecopetan)\b.*\bdompet\b/.test(
+      normQuery
+    )
+  ) {
     return lifeEvents.find((e) => e.slug === "dompet-hilang");
   }
   if (/\b(baru|abis|habis|setelah)\s+(nikah|menikah)\b/.test(normQuery)) {
     return lifeEvents.find((e) => e.slug === "baru-menikah");
   }
-  if (/\b(baru|abis|habis)\s+(punya anak|melahirkan|lahiran)\b/.test(normQuery)) {
+  if (
+    /\b(baru|abis|habis)\s+(punya anak|melahirkan|lahiran)\b/.test(normQuery)
+  ) {
     return lifeEvents.find((e) => e.slug === "baru-punya-anak");
   }
-  if (/\b(baru|mulai)\s+kerja\b|\bfresh graduate\b|\bkerja pertama\b/.test(normQuery)) {
+  if (
+    /\b(baru|mulai)\s+kerja\b|\bfresh graduate\b|\bkerja pertama\b/.test(
+      normQuery
+    )
+  ) {
     return lifeEvents.find((e) => e.slug === "mulai-kerja-pertama");
   }
   return undefined;
+}
+
+/**
+ * Penanganan cerdas untuk topik non-layanan inti yang sering ditanyakan warga
+ * (ATM/bank, ijazah hilang, surat kehilangan barang/HP, atau pertanyaan BPJS ambigu).
+ */
+function handleSpecialCases(normQuery: string): AssistantReply | null {
+  // 1. ATM / Kartu Debit / Kredit / Buku Tabungan / Rekening
+  if (
+    /\b(atm|kartu debit|kartu kredit|buku tabungan|rekening|mbanking|m banking|bca|bri|bni|mandiri)\b/.test(
+      normQuery
+    ) &&
+    !/\b(bpjs|jht|autodebet)\b/.test(normQuery)
+  ) {
+    return {
+      text: "Kartu ATM / rekening adalah layanan perbankan (bukan dokumen pemerintah), tetapi berikut langkah cepat dan dokumen negara yang biasanya diminta bank:",
+      bullets: [
+        "1. Segera blokir kartu lewat aplikasi mobile banking atau call center resmi bank Anda.",
+        "2. Buat Surat Keterangan Kehilangan (SKTLK) di SPKT Polsek/Polres terdekat — proses gratis (Rp0), cukup bawa e-KTP atau KK.",
+        "3. Datang ke cabang bank (atau mesin CS Digital bank) membawa e-KTP asli, Surat Kehilangan Polisi, dan buku tabungan (jika ada).",
+        "Jika e-KTP atau SIM ikut hilang bersama dompet, urus e-KTP dulu karena bank wajib memverifikasi KTP aktif.",
+      ],
+      actions: [
+        { label: "Dompet ikut hilang? Lihat urutan wajib", href: "/situasi/dompet-hilang" },
+        { label: "Panduan e-KTP Hilang", href: "/layanan/ktp-elektronik#kondisi=hilang" },
+      ],
+    };
+  }
+
+  // 2. Ijazah Hilang / Rusak
+  if (/\b(ijazah|ijasah)\b/.test(normQuery) && !/\b(paspor|skck|ktp|kk)\b/.test(normQuery)) {
+    return {
+      text: "Ijazah yang hilang atau rusak tidak dapat dicetak ulang sebagai ijazah asli, tetapi Anda bisa mengurus Surat Keterangan Pengganti Ijazah (SKPI) resmi sesuai Permendikbud No. 29/2014:",
+      bullets: [
+        "1. Buat Surat Keterangan Kehilangan di Polsek/Polres terdekat (gratis).",
+        "2. Datang ke sekolah/kampus penerbit (atau Dinas Pendidikan setempat jika sekolah sudah tutup) membawa Surat Kehilangan, fotokopi ijazah/transkrip (bila ada), pasfoto 3x4, materai Rp10.000, serta surat pernyataan tanggung jawab mutlak.",
+        "3. Umumnya diperlukan tanda tangan 2 saksi teman seangkatan (dilampiri fotokopi ijazah & KTP saksi) jika tidak ada arsip fotokopi.",
+      ],
+      actions: [
+        { label: "Lihat semua layanan di Urusin", href: "/#daftar-layanan" },
+      ],
+    };
+  }
+
+  // 3. Surat Kehilangan Polisi umum / HP / barang hilang (tanpa sebut dokumen negara tertentu)
+  if (
+    /\b(surat kehilangan|sktlk|hp hilang|handphone hilang|motor hilang|barang hilang)\b/.test(
+      normQuery
+    ) &&
+    !/\b(ktp|sim|stnk|paspor|kk|akta)\b/.test(normQuery)
+  ) {
+    return {
+      text: "Cara membuat Surat Keterangan Tanda Lapor Kehilangan (SKTLK) di Kepolisian:",
+      bullets: [
+        "Datang langsung ke ruang SPKT Polsek atau Polres terdekat (tidak harus sesuai domisili KTP).",
+        "Bawa e-KTP asli (atau fotokopi KK jika KTP ikut hilang) serta bukti kepemilikan barang (mis. dus/IMEI untuk HP, nomor rekening untuk kartu ATM).",
+        "Biaya resmi: Gratis (Rp0). Proses di loket sekitar 10–15 menit.",
+        "Tips: Sebutkan semua dokumen yang ikut hilang dalam 1 surat sekaligus agar tidak bolak-balik.",
+      ],
+      actions: [
+        { label: "Panduan Dompet Hilang", href: "/situasi/dompet-hilang" },
+      ],
+    };
+  }
+
+  // 4. Pertanyaan "BPJS" yang masih ambigu (belum jelas Kesehatan atau Ketenagakerjaan/JHT)
+  if (
+    /\bbpjs\b/.test(normQuery) &&
+    !/\b(kesehatan|jkn|faskes|pandawa|berobat|kelas|bayi|ketenagakerjaan|jht|jmo|lapak asik|bpjstk|paklaring|cair|resign|phk)\b/.test(
+      normQuery
+    )
+  ) {
+    return {
+      text: "Anda ingin mengurus BPJS yang mana? Pilih salah satu di bawah ini:",
+      bullets: [
+        "BPJS Kesehatan (JKN): daftar mandiri, tambah bayi, pindah faskes, atau pindah segmen.",
+        "BPJS Ketenagakerjaan (Klaim JHT): pencairan saldo JHT lewat JMO atau Lapak Asik.",
+      ],
+      actions: [
+        { label: "BPJS Kesehatan (JKN)", href: "/layanan/bpjs-kesehatan" },
+        { label: "Klaim JHT BPJS Ketenagakerjaan", href: "/layanan/bpjs-ketenagakerjaan-jht" },
+      ],
+    };
+  }
+
+  return null;
 }
 
 function inferPresetForService(
@@ -211,7 +349,11 @@ function inferPresetForService(
       break;
 
     case "nikah-kua":
-      if (/\b(luar kua|rumah|gedung|hotel|sabtu|minggu|akhir pekan)\b/.test(normQuery))
+      if (
+        /\b(luar kua|rumah|gedung|hotel|sabtu|minggu|akhir pekan)\b/.test(
+          normQuery
+        )
+      )
         preset.lokasi = "luar_kua";
       if (/\b(numpang|beda kecamatan|beda domisili)\b/.test(normQuery))
         preset.domisili = "numpang";
@@ -227,45 +369,67 @@ function inferPresetForService(
     case "balik-nama-sertifikat-tanah":
       if (/\bwaris\b/.test(normQuery)) preset.alasan = "waris";
       break;
+
+    case "cara-menjadi-wni":
+      if (/\b(timnas|atlet|berjasa|pasal 20)\b/.test(normQuery))
+        preset.jalur = "berjasa_timnas";
+      else if (/\b(nikah|menikah|kawin|pasangan|pasal 19)\b/.test(normQuery))
+        preset.jalur = "perkawinan";
+      else if (/\b(anak|ganda|affidavit|pasal 6)\b/.test(normQuery))
+        preset.jalur = "anak_ganda";
+      break;
   }
 
   return preset;
 }
 
+function hasWholePhrase(haystack: string, needle: string): boolean {
+  const escaped = needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(?:^|\\s)${escaped}(?:$|\\s)`).test(haystack);
+}
+
 function scoreService(service: BureaucracyService, normQuery: string): number {
-  let score = 0;
-  const tokens = normQuery.split(" ").filter((t) => t.length >= 2);
+  let subjectScore = 0;
+  let modifierBonus = 0;
+
   const shortNorm = normalize(service.shortName);
   const nameNorm = normalize(service.name);
 
-  if (normQuery.includes(shortNorm)) score += 12;
-  if (normQuery.includes(nameNorm)) score += 15;
+  if (hasWholePhrase(normQuery, shortNorm)) subjectScore += 14;
+  if (hasWholePhrase(normQuery, nameNorm)) subjectScore += 18;
 
   for (const kw of service.keywords) {
     const kwNorm = normalize(kw);
     if (!kwNorm) continue;
-    if (normQuery.includes(kwNorm)) {
-      score += kwNorm.includes(" ") ? 9 : 6;
-    } else if (tokens.includes(kwNorm)) {
-      score += 5;
+    const matched = hasWholePhrase(normQuery, kwNorm);
+    if (!matched) continue;
+
+    if (GENERIC_MODIFIERS.has(kwNorm)) {
+      modifierBonus += 2;
+    } else {
+      subjectScore += kwNorm.includes(" ") ? 12 : 8;
     }
   }
 
-  // Disambiguasi khusus BPJS Kesehatan vs BPJS Ketenagakerjaan (JHT)
+  // Disambiguasi khusus BPJS Kesehatan vs Ketenagakerjaan
   if (
     service.slug === "bpjs-ketenagakerjaan-jht" &&
-    /\b(jht|jmo|lapak asik|ketenagakerjaan|bpjstk|paklaring|cair)\b/.test(normQuery)
+    /\b(jht|jmo|lapak asik|ketenagakerjaan|bpjstk|paklaring|cair)\b/.test(
+      normQuery
+    )
   ) {
-    score += 14;
+    subjectScore += 16;
   }
   if (
     service.slug === "bpjs-kesehatan" &&
     /\b(faskes|jkn|pandawa|kesehatan|berobat|kelas [123])\b/.test(normQuery)
   ) {
-    score += 10;
+    subjectScore += 12;
   }
 
-  return score;
+  // Wajib ada minimal 1 kecocokan subjek dokumen/layanan agar kata umum seperti "hilang" tidak false-positive!
+  if (subjectScore === 0) return 0;
+  return subjectScore + modifierBonus;
 }
 
 function buildPresetHref(
@@ -286,12 +450,15 @@ export function answerBureaucracyQuestion(
 
   if (!normQuery || normQuery.length < 2) {
     return {
-      text: "Halo! Tulis saja dokumen atau situasi yang ingin Anda urus — misalnya \"KTP hilang di Bandung\", \"biaya perpanjang SIM C\", atau \"dompet hilang\".",
+      text: 'Halo! Tulis dokumen atau situasi yang ingin Anda urus — misalnya "KTP hilang di Bandung", "biaya perpanjang SIM C", "cara menjadi WNI", atau "dompet hilang".',
     };
   }
 
-  // Sapaan singkat
-  if (/^(halo|hai|hi|hello|pagi|siang|sore|malam|assalamualaikum|permisi)$/.test(normQuery)) {
+  if (
+    /^(halo|hai|hi|hello|pagi|siang|sore|malam|assalamualaikum|permisi|tes|test)$/.test(
+      normQuery
+    )
+  ) {
     return {
       text: "Halo! Ada dokumen yang sedang ingin diurus? Anda bisa tanya syarat, alur online/datang langsung, estimasi tarif PNBP, atau aturan khusus di daerah Anda.",
       actions: [
@@ -313,7 +480,7 @@ export function answerBureaucracyQuestion(
       ? { code: activeRegion.code, label: activeRegion.shortLabel }
       : undefined;
 
-  // 1. Cek kecocokan Life Event (situasi lintas dokumen)
+  // 1. Cek kecocokan Life Event
   const matchedEvent = detectLifeEvent(normQuery, catalog.lifeEvents);
   if (matchedEvent) {
     return {
@@ -334,7 +501,13 @@ export function answerBureaucracyQuestion(
     };
   }
 
-  // 2. Cari layanan dokumen paling relevan
+  // 2. Cek kasus spesial (ATM hilang, ijazah hilang, surat kehilangan umum, BPJS ambigu)
+  const specialReply = handleSpecialCases(normQuery);
+  if (specialReply) {
+    return { ...specialReply, detectedRegion };
+  }
+
+  // 3. Cari layanan dokumen yang benar-benar cocok secara subjek
   const scored = catalog.services
     .map((service) => ({ service, score: scoreService(service, normQuery) }))
     .filter((item) => item.score > 0)
@@ -342,9 +515,9 @@ export function answerBureaucracyQuestion(
 
   if (scored.length === 0) {
     return {
-      text: "Saya belum menemukan layanan yang cocok dengan pertanyaan itu. Saat ini Urusin mencakup 13 panduan utama: e-KTP, KK, Akta Kelahiran, SIM, STNK/Pajak, Paspor, SKCK, BPJS Kesehatan, Klaim JHT, Nikah KUA, Balik Nama SHM, NPWP/Coretax, dan NIB UMKM.",
+      text: "Topik itu belum termasuk layanan birokrasi yang ada di Urusin (atau belum cukup spesifik). Sebutkan nama dokumennya seperti e-KTP, KK, Akta Kelahiran, SIM, STNK, Paspor, SKCK, BPJS Kesehatan, Klaim JHT, Nikah KUA, Balik Nama SHM, NPWP, NIB UMKM, atau Cara Jadi WNI.",
       actions: [
-        { label: "Telusuri daftar layanan", href: "/#daftar-layanan" },
+        { label: "Telusuri 14 panduan", href: "/#daftar-layanan" },
         { label: "Lihat Situasi Hidup", href: "/#situasi-hidup" },
       ],
     };
@@ -398,9 +571,12 @@ export function answerBureaucracyQuestion(
       );
     }
   } else {
-    // Ringkasan seimbang: biaya + 3 syarat utama + kanal lokal (bila ada)
-    bullets.push(`Tarif resmi: ${formatRupiah(officialTotal)} · Estimasi waktu: ${best.estimatedTime}`);
-    const mandatory = resolved.requirements.filter((r) => !r.optional).slice(0, 3);
+    bullets.push(
+      `Tarif resmi: ${formatRupiah(officialTotal)} · Estimasi waktu: ${best.estimatedTime}`
+    );
+    const mandatory = resolved.requirements
+      .filter((r) => !r.optional)
+      .slice(0, 3);
     if (mandatory.length > 0) {
       bullets.push(
         `Berkas utama: ${mandatory.map((m) => m.title).join("; ")}`
@@ -413,7 +589,6 @@ export function answerBureaucracyQuestion(
     }
   }
 
-  // Tambahkan info lapisan wilayah bila ada override lokal yang cocok
   for (const { region, override } of matchedOverrides) {
     if (override.localPortalName) {
       bullets.push(
@@ -434,7 +609,10 @@ export function answerBureaucracyQuestion(
   const topLocalPortal = [...matchedOverrides]
     .reverse()
     .find((m) => m.override.localPortalUrl && m.override.localPortalName);
-  if (topLocalPortal?.override.localPortalUrl && topLocalPortal.override.localPortalName) {
+  if (
+    topLocalPortal?.override.localPortalUrl &&
+    topLocalPortal.override.localPortalName
+  ) {
     actions.push({
       label: topLocalPortal.override.localPortalName,
       href: topLocalPortal.override.localPortalUrl,

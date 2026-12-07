@@ -23,7 +23,7 @@ const STARTER_PROMPTS = [
   "KTP hilang di Bandung syaratnya apa?",
   "Biaya perpanjang SIM C berapa?",
   "Dompet hilang harus urus apa dulu?",
-  "Syarat daftar nikah di KUA",
+  "Cara menjadi WNI lewat jalur resmi",
 ];
 
 const INITIAL_MESSAGE: ChatMessage = {

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { UrusinLogo } from "@/components/Icons";
+import { MobileNav } from "@/components/MobileNav";
 import { RegionPicker } from "@/components/RegionPicker";
 import { getAllRegions } from "@/lib/repository";
 
@@ -8,7 +9,7 @@ export async function SiteHeader() {
 
   return (
     <header className="no-print sticky top-0 z-30 border-b border-[#e5e3dc] bg-[#faf9f5]/95 backdrop-blur-xs">
-      <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
+      <div className="relative mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
         <div className="flex items-center gap-6">
           <Link
             href="/"
@@ -34,10 +35,22 @@ export async function SiteHeader() {
             >
               Situasi Hidup
             </Link>
+            <Link
+              href="/layanan/cara-menjadi-wni"
+              className="inline-flex items-center gap-1.5 transition-colors hover:text-[#b42318]"
+            >
+              <span>Cara Jadi WNI</span>
+              <span className="rounded bg-[#fef3f2] px-1.5 py-0.5 text-[10px] font-semibold text-[#b42318]">
+                Spesial
+              </span>
+            </Link>
           </nav>
         </div>
 
-        <RegionPicker regions={regions} compact />
+        <div className="flex items-center gap-2">
+          <RegionPicker regions={regions} compact />
+          <MobileNav />
+        </div>
       </div>
     </header>
   );

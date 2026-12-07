@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { isSupabaseConfigured, supabaseInsert } from "@/lib/supabase-rest";
 
 const ALLOWED_TYPES = new Set([
@@ -18,6 +19,21 @@ interface ReportPayload {
 }
 
 export async function POST(request: Request) {
+  const limit = checkRateLimit("reports", getClientIp(request), 10, 600_000);
+  if (!limit.allowed) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error:
+          "Batas pengiriman laporan sementara tercapai. Silakan coba beberapa menit lagi.",
+      },
+      {
+        status: 429,
+        headers: { "Retry-After": String(limit.retryAfterSec) },
+      }
+    );
+  }
+
   let body: ReportPayload;
   try {
     body = (await request.json()) as ReportPayload;
