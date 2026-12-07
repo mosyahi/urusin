@@ -10,8 +10,8 @@ export const REGIONAL_OVERRIDES: RegionalOverride[] = [
   {
     serviceSlug: "ktp-elektronik",
     regionCode: "dki-jakarta",
-    localPortalName: "Alpukat Betawi (Disdukcapil DKI Jakarta)",
-    localPortalUrl: "https://alpukat-dukcapil.jakarta.go.id/",
+    localPortalName: "Disdukcapil DKI Jakarta & Alpukat Betawi",
+    localPortalUrl: "https://kependudukancapil.jakarta.go.id/",
     summary:
       "Warga DKI Jakarta dapat mengajukan cetak ulang e-KTP hilang/rusak dan penjadwalan perekaman melalui aplikasi Alpukat Betawi atau loket Dukcapil di Kelurahan.",
     mppNote:
@@ -23,8 +23,8 @@ export const REGIONAL_OVERRIDES: RegionalOverride[] = [
         description:
           "Masuk ke aplikasi/web Alpukat Betawi menggunakan NIK, pilih layanan Pencetakan KTP-el, unggah dokumen pendukung, lalu pilih titik pengambilan di Kelurahan atau Kecamatan.",
         channel: "online",
-        linkLabel: "Buka Alpukat Betawi",
-        linkUrl: "https://alpukat-dukcapil.jakarta.go.id/",
+        linkLabel: "Buka Portal Disdukcapil DKI (Alpukat Betawi)",
+        linkUrl: "https://kependudukancapil.jakarta.go.id/",
         tip: "Anda juga bisa memantau status pengajuan lewat aplikasi JAKI (Jakarta Kini).",
       },
     ],
@@ -35,8 +35,8 @@ export const REGIONAL_OVERRIDES: RegionalOverride[] = [
   {
     serviceSlug: "kartu-keluarga",
     regionCode: "dki-jakarta",
-    localPortalName: "Alpukat Betawi (Disdukcapil DKI Jakarta)",
-    localPortalUrl: "https://alpukat-dukcapil.jakarta.go.id/",
+    localPortalName: "Disdukcapil DKI Jakarta & Alpukat Betawi",
+    localPortalUrl: "https://kependudukancapil.jakarta.go.id/",
     summary:
       "Pengurusan pembaruan KK, pisah KK, hingga paket bayi baru lahir di DKI Jakarta dapat diajukan daring penuh lewat Alpukat Betawi.",
     mppNote:
@@ -48,8 +48,8 @@ export const REGIONAL_OVERRIDES: RegionalOverride[] = [
         description:
           "Pilih menu Penambahan Anak / Perubahan Biodata / Pemisahan KK, unggah dokumen asli, dan file PDF KK baru akan dikirim ke email setelah verifikasi.",
         channel: "online",
-        linkLabel: "Buka Alpukat Betawi",
-        linkUrl: "https://alpukat-dukcapil.jakarta.go.id/",
+        linkLabel: "Buka Portal Disdukcapil DKI (Alpukat Betawi)",
+        linkUrl: "https://kependudukancapil.jakarta.go.id/",
       },
     ],
   },
@@ -178,7 +178,7 @@ export const REGIONAL_OVERRIDES: RegionalOverride[] = [
     serviceSlug: "stnk-pajak",
     regionCode: "prov-jawa-tengah",
     localPortalName: "New Sakpole (Bapenda Jawa Tengah)",
-    localPortalUrl: "https://website.bapenda.jatengprov.go.id/",
+    localPortalUrl: "https://bapenda.jatengprov.go.id/",
     summary:
       "Wajib pajak kendaraan Jawa Tengah dapat mengecek besaran PKB dan membayar pajak tahunan lewat aplikasi New Sakpole selain SIGNAL.",
   },
@@ -270,7 +270,7 @@ export const REGIONAL_OVERRIDES: RegionalOverride[] = [
     serviceSlug: "stnk-pajak",
     regionCode: "prov-jawa-timur",
     localPortalName: "e-Samsat Bapenda Jawa Timur",
-    localPortalUrl: "https://info.dipendajatim.go.id/",
+    localPortalUrl: "https://bapenda.jatimprov.go.id/info/",
     summary:
       "Wajib pajak kendaraan bermotor Jawa Timur dapat mengecek estimasi PKB dan pengesahan tahunan melalui portal Bapenda Jatim / e-Samsat Jatim selain SIGNAL.",
   },
@@ -278,7 +278,7 @@ export const REGIONAL_OVERRIDES: RegionalOverride[] = [
     serviceSlug: "ktp-elektronik",
     regionCode: "kota-surabaya",
     localPortalName: "Klampid New Generation (KNG) Surabaya",
-    localPortalUrl: "https://klampid-dispendukcapil.surabaya.go.id/",
+    localPortalUrl: "https://klampid-disdukcapil.surabaya.go.id/",
     summary:
       "Warga Surabaya mengurus e-KTP melalui platform Klampid New Generation (KNG) atau langsung di Kelurahan / MPP Siola.",
     mppNote:
@@ -291,7 +291,7 @@ export const REGIONAL_OVERRIDES: RegionalOverride[] = [
           "Daftar akun warga di KNG Surabaya, pilih layanan KTP-el, unggah persyaratan, lalu pilih lokasi pengambilan di Kelurahan atau MPP Siola.",
         channel: "online",
         linkLabel: "Buka KNG Surabaya",
-        linkUrl: "https://klampid-dispendukcapil.surabaya.go.id/",
+        linkUrl: "https://klampid-disdukcapil.surabaya.go.id/",
       },
     ],
   },
@@ -299,7 +299,7 @@ export const REGIONAL_OVERRIDES: RegionalOverride[] = [
     serviceSlug: "kartu-keluarga",
     regionCode: "kota-surabaya",
     localPortalName: "Klampid New Generation (KNG) Surabaya",
-    localPortalUrl: "https://klampid-dispendukcapil.surabaya.go.id/",
+    localPortalUrl: "https://klampid-disdukcapil.surabaya.go.id/",
     summary:
       "Perubahan KK dan paket Akta Kelahiran di Surabaya diproses 100% digital melalui KNG dan bisa dipantau lewat fitur e-Kitir.",
     mppNote:
@@ -319,8 +319,8 @@ export const REGIONAL_OVERRIDES: RegionalOverride[] = [
   {
     serviceSlug: "ktp-elektronik",
     regionCode: "kota-medan",
-    localPortalName: "Sibisa (Disdukcapil Kota Medan)",
-    localPortalUrl: "https://sibisa.pemkomedan.go.id/",
+    localPortalName: "Disdukcapil Kota Medan (SIBISA)",
+    localPortalUrl: "https://disdukcapil.medan.go.id/",
     summary:
       "Warga Kota Medan dapat mengajukan layanan KTP-el melalui portal Sibisa atau loket pelayanan di Kecamatan dan MPP Kota Medan.",
     mppNote:
@@ -332,16 +332,16 @@ export const REGIONAL_OVERRIDES: RegionalOverride[] = [
         description:
           "Daftar akun warga di Sibisa Pemko Medan, unggah berkas persyaratan, dan pantau status verifikasi sebelum datang mengambil fisik KTP-el.",
         channel: "online",
-        linkLabel: "Buka Portal Sibisa Medan",
-        linkUrl: "https://sibisa.pemkomedan.go.id/",
+        linkLabel: "Buka Portal Disdukcapil Medan",
+        linkUrl: "https://disdukcapil.medan.go.id/",
       },
     ],
   },
   {
     serviceSlug: "kartu-keluarga",
     regionCode: "kota-medan",
-    localPortalName: "Sibisa (Disdukcapil Kota Medan)",
-    localPortalUrl: "https://sibisa.pemkomedan.go.id/",
+    localPortalName: "Disdukcapil Kota Medan (SIBISA)",
+    localPortalUrl: "https://disdukcapil.medan.go.id/",
     summary:
       "Perubahan KK, pisah KK, hingga penambahan anggota keluarga di Kota Medan dapat diajukan secara daring melalui Sibisa.",
   },
@@ -350,8 +350,8 @@ export const REGIONAL_OVERRIDES: RegionalOverride[] = [
   {
     serviceSlug: "ktp-elektronik",
     regionCode: "kota-denpasar",
-    localPortalName: "Taring Dukcapil Kota Denpasar",
-    localPortalUrl: "https://taringdukcapil.denpasarkota.go.id/",
+    localPortalName: "Portal Resmi Kota Denpasar (Taring Dukcapil)",
+    localPortalUrl: "https://denpasarkota.go.id/",
     summary:
       "Warga Kota Denpasar mengurus pencetakan ulang KTP-el dan pendaftaran adminduk melalui portal Taring Dukcapil serta MPP Graha Sewaka Dharma.",
     mppNote:
@@ -363,16 +363,16 @@ export const REGIONAL_OVERRIDES: RegionalOverride[] = [
         description:
           "Masuk ke portal Taring Dukcapil, pilih layanan KTP-el, unggah dokumen asli, lalu ambil fisik KTP-el di MPP Graha Sewaka Dharma atau kantor desa/lurah sesuai jadwal.",
         channel: "online",
-        linkLabel: "Buka Taring Dukcapil Denpasar",
-        linkUrl: "https://taringdukcapil.denpasarkota.go.id/",
+        linkLabel: "Buka Portal Resmi Kota Denpasar",
+        linkUrl: "https://denpasarkota.go.id/",
       },
     ],
   },
   {
     serviceSlug: "akta-kelahiran",
     regionCode: "kota-denpasar",
-    localPortalName: "Taring Dukcapil — Paket Aku Lahir Denpasar",
-    localPortalUrl: "https://taringdukcapil.denpasarkota.go.id/",
+    localPortalName: "Portal Kota Denpasar — Paket Aku Lahir",
+    localPortalUrl: "https://denpasarkota.go.id/",
     summary:
       "Pencatatan Akta Kelahiran warga Kota Denpasar diajukan daring melalui Taring Dukcapil dan langsung terintegrasi dengan pembaruan KK.",
   },

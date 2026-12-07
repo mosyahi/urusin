@@ -336,7 +336,7 @@ export const SERVICES: BureaucracyService[] = [
       },
       {
         label: "Digital Korlantas POLRI (Aplikasi SINAR)",
-        url: "https://digitalkorlantas.id/",
+        url: "https://digitalkorlantas.polri.go.id/",
       },
     ],
     questions: [
@@ -423,7 +423,7 @@ export const SERVICES: BureaucracyService[] = [
           "Unduh aplikasi Digital Korlantas POLRI, verifikasi NIK & wajah, selesaikan tes e-Rikkes & ePPsi di dalam ekosistemnya, lalu pilih menu SINAR > Perpanjangan SIM dan pilih pengiriman via Pos Indonesia.",
         channel: "online",
         linkLabel: "Info Resmi Digital Korlantas",
-        linkUrl: "https://digitalkorlantas.id/",
+        linkUrl: "https://digitalkorlantas.polri.go.id/",
         when: { kondisi: "perpanjang" },
         tip: "Ajukan H-30 sampai H-14 sebelum SIM mati agar aman dari antrean verifikasi dan durasi pengiriman kurir.",
       },
@@ -955,8 +955,8 @@ export const SERVICES: BureaucracyService[] = [
     lastVerified: "Desember 2026",
     officialSources: [
       {
-        label: "PP No. 76 Tahun 2020 tentang PNBP Polri",
-        url: "https://skck.polri.go.id/",
+        label: "PP No. 76 Tahun 2020 tentang PNBP Polri (Portal Resmi Polri)",
+        url: "https://polri.go.id/",
       },
     ],
     questions: [
@@ -1056,8 +1056,8 @@ export const SERVICES: BureaucracyService[] = [
         description:
           "Unduh Super App Presisi, verifikasi identitas, pilih menu SKCK > Ajukan SKCK, pilih lokasi pengambilan (Polsek/Polres/Polda sesuai keperluan), lalu bayar PNBP Rp30.000 lewat BRIVA.",
         channel: "online",
-        linkLabel: "Info Resmi SKCK Polri",
-        linkUrl: "https://skck.polri.go.id/",
+        linkLabel: "Portal Resmi Polri (Super App Presisi)",
+        linkUrl: "https://polri.go.id/",
         tip: "Pastikan tingkat kantor polisi sesuai keperluan Anda: lamaran CPNS/BUMN umumnya mensyaratkan SKCK minimal tingkat Polres.",
       },
       {
@@ -1439,7 +1439,7 @@ export const SERVICES: BureaucracyService[] = [
       },
       {
         label: "Direktorat Jenderal Pajak (pajak.go.id)",
-        url: "https://www.pajak.go.id/",
+        url: "https://www.pajak.go.id/id",
       },
     ],
     questions: [
@@ -1532,7 +1532,7 @@ export const SERVICES: BureaucracyService[] = [
           "Masuk ke akun Coretax DJP > Portal Saya > Perubahan Status > Penetapan Wajib Pajak Non-Efektif, pilih alasan yang sesuai, dan kirim permohonan. Alternatif lain: live chat Kring Pajak 1500200.",
         channel: "online",
         linkLabel: "Layanan Resmi pajak.go.id",
-        linkUrl: "https://www.pajak.go.id/",
+        linkUrl: "https://www.pajak.go.id/id",
         when: { kondisi: "non_efektif" },
         tip: "Status Non-Efektif membebaskan Anda dari kewajiban lapor SPT Tahunan selama penghasilan di bawah PTKP (Rp54 juta/tahun untuk lajang).",
       },
@@ -1586,7 +1586,7 @@ export const SERVICES: BureaucracyService[] = [
     officialSources: [
       {
         label: "Portal Resmi OSS RBA (Kementerian Investasi / BKPM)",
-        url: "https://oss.go.id/",
+        url: "https://oss.go.id/id",
       },
     ],
     questions: [
@@ -1659,7 +1659,7 @@ export const SERVICES: BureaucracyService[] = [
           "Buka oss.go.id, klik Daftar, pilih skala UMK (modal ≤ Rp5 Miliar), pilih Orang Perseorangan atau Badan Usaha, lalu verifikasi OTP lewat WhatsApp/email.",
         channel: "online",
         linkLabel: "Buka Portal OSS (oss.go.id)",
-        linkUrl: "https://oss.go.id/",
+        linkUrl: "https://oss.go.id/id",
         tip: "Siapkan dulu kode KBLI 5 digit sebelum mulai agar tidak bingung saat memilih jenis kegiatan usaha.",
       },
       {
@@ -2181,7 +2181,6 @@ export const SERVICES: BureaucracyService[] = [
       "kewarganegaraan",
       "timnas",
       "wna",
-      "sake",
       "ahu",
       "pasal 8",
       "pasal 19",
@@ -2201,8 +2200,8 @@ export const SERVICES: BureaucracyService[] = [
         url: "https://ahu.go.id/",
       },
       {
-        label: "Portal SAKE — Sistem Administrasi Kewarganegaraan Elektronik",
-        url: "https://sake.ahu.go.id/",
+        label: "Portal Kewarganegaraan Elektronik Ditjen AHU (kewarganegaraan.ahu.go.id)",
+        url: "https://kewarganegaraan.ahu.go.id/",
       },
     ],
     questions: [
@@ -2303,19 +2302,19 @@ export const SERVICES: BureaucracyService[] = [
       },
       {
         id: "wni-pasfoto",
-        title: "Pasfoto terbaru 4x6 berlatar merah (6 lembar) + unggah digital di SAKE AHU",
+        title: "Pasfoto terbaru 4x6 berlatar merah (6 lembar) + unggah digital di Portal Kewarganegaraan AHU",
         kind: "digital",
       },
     ],
     steps: [
       {
         id: "wni-step-sake",
-        title: "Ajukan permohonan & bayar kode billing PNBP di portal SAKE AHU",
+        title: "Ajukan permohonan & bayar kode billing PNBP di kewarganegaraan.ahu.go.id",
         description:
-          "Pendaftaran pewarganegaraan dilakukan secara daring melalui Sistem Administrasi Kewarganegaraan Elektronik (sake.ahu.go.id) dengan melampirkan seluruh dokumen terjemahan tersumpah (jika berbahasa asing).",
+          "Pendaftaran pewarganegaraan dilakukan secara daring melalui Portal Kewarganegaraan Elektronik Ditjen AHU (kewarganegaraan.ahu.go.id) dengan melampirkan seluruh dokumen terjemahan tersumpah (jika berbahasa asing).",
         channel: "online",
-        linkLabel: "Buka Portal SAKE AHU",
-        linkUrl: "https://sake.ahu.go.id/",
+        linkLabel: "Buka Portal Kewarganegaraan AHU",
+        linkUrl: "https://kewarganegaraan.ahu.go.id/",
         when: { jalur: ["naturalisasi_murni", "perkawinan", "anak_ganda"] },
         tip: "Pastikan dokumen dari luar negeri sudah dilegalisasi Apostille / kedutaan dan diterjemahkan oleh penerjemah tersumpah resmi.",
       },
@@ -2387,7 +2386,7 @@ export const SERVICES: BureaucracyService[] = [
     ],
     fieldTips: [
       "Kalau Anda sebenarnya sudah WNI sejak lahir tapi cuma bingung urus dokumen sehari-hari, Anda tidak perlu bayar Rp50 juta — cukup kembali ke beranda dan pilih e-KTP, KK, SIM, atau Paspor 😉",
-      "Untuk WNI yang pernah kehilangan kewarganegaraan RI dan ingin kembali menjadi WNI (Pasal 32 UU 12/2006), tersedia jalur khusus 'Memperoleh Kembali Kewarganegaraan RI' di portal SAKE AHU.",
+      "Untuk WNI yang pernah kehilangan kewarganegaraan RI dan ingin kembali menjadi WNI (Pasal 32 UU 12/2006), tersedia jalur khusus 'Memperoleh Kembali Kewarganegaraan RI' di kewarganegaraan.ahu.go.id.",
     ],
   },
 ];

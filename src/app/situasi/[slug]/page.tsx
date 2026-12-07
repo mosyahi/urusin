@@ -9,6 +9,7 @@ import {
   getAllServices,
   getLifeEventBySlug,
 } from "@/lib/repository";
+import { getSiteUrl } from "@/lib/site";
 import type { BureaucracyService } from "@/types/bureaucracy";
 
 interface LifeEventPageProps {
@@ -34,6 +35,9 @@ export async function generateMetadata({
   return {
     title,
     description: bundle.summary,
+    alternates: {
+      canonical: `/situasi/${bundle.slug}`,
+    },
     openGraph: {
       title: `${title} — Urusin`,
       description: bundle.summary,
@@ -88,7 +92,56 @@ async function LifeEventDetailContent({
     }
   }
 
-  return <LifeEventTracker bundle={bundle} linkedServices={linkedServices} />;
+  const siteUrl = getSiteUrl();
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Beranda",
+            item: siteUrl,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "Situasi Hidup",
+            item: `${siteUrl}/#situasi-hidup`,
+          },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: bundle.title,
+            item: `${siteUrl}/situasi/${bundle.slug}`,
+          },
+        ],
+      },
+      {
+        "@type": "HowTo",
+        name: `Urutan Urus Dokumen: ${bundle.title}`,
+        description: bundle.summary,
+        step: bundle.steps.map((step) => ({
+          "@type": "HowToStep",
+          position: step.order,
+          name: step.title,
+          text: step.reason,
+        })),
+      },
+    ],
+  };
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <LifeEventTracker bundle={bundle} linkedServices={linkedServices} />
+    </>
+  );
 }
 
 export default function LifeEventDetailPage({ params }: LifeEventPageProps) {

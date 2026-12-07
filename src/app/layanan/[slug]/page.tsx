@@ -10,6 +10,8 @@ import {
   getOverridesForService,
   getServiceBySlug,
 } from "@/lib/repository";
+import { CATEGORY_LABELS } from "@/lib/rules";
+import { getSiteUrl } from "@/lib/site";
 
 interface ServicePageProps {
   params: Promise<{ slug: string }>;
@@ -35,6 +37,9 @@ export async function generateMetadata({
   return {
     title,
     description,
+    alternates: {
+      canonical: `/layanan/${service.slug}`,
+    },
     openGraph: {
       title: `${title} — Urusin`,
       description,
@@ -82,12 +87,59 @@ async function ServiceDetailContent({
     getOverridesForService(service.slug),
   ]);
 
+  const siteUrl = getSiteUrl();
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Beranda",
+            item: siteUrl,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: CATEGORY_LABELS[service.category],
+            item: `${siteUrl}/#daftar-layanan`,
+          },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: service.name,
+            item: `${siteUrl}/layanan/${service.slug}`,
+          },
+        ],
+      },
+      {
+        "@type": "HowTo",
+        name: `Cara Mengurus ${service.name}`,
+        description: service.summary,
+        step: service.steps.map((step, idx) => ({
+          "@type": "HowToStep",
+          position: idx + 1,
+          name: step.title,
+          text: step.description,
+        })),
+      },
+    ],
+  };
+
   return (
-    <ServiceWorkspace
-      service={service}
-      regions={regions}
-      overrides={overrides}
-    />
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <ServiceWorkspace
+        service={service}
+        regions={regions}
+        overrides={overrides}
+      />
+    </>
   );
 }
 

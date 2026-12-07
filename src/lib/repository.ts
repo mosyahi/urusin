@@ -90,6 +90,28 @@ function mapRegionRow(row: RegionRow): RegionInfo {
   };
 }
 
+const LEGACY_URL_UPGRADES: Record<string, string> = {
+  "https://sake.ahu.go.id/": "https://kewarganegaraan.ahu.go.id/",
+  "https://digitalkorlantas.id/": "https://digitalkorlantas.polri.go.id/",
+  "https://skck.polri.go.id/": "https://polri.go.id/",
+  "https://www.pajak.go.id/": "https://www.pajak.go.id/id",
+  "https://oss.go.id/": "https://oss.go.id/id",
+  "https://alpukat-dukcapil.jakarta.go.id/":
+    "https://kependudukancapil.jakarta.go.id/",
+  "https://klampid-dispendukcapil.surabaya.go.id/":
+    "https://klampid-disdukcapil.surabaya.go.id/",
+  "https://info.dipendajatim.go.id/": "https://bapenda.jatimprov.go.id/info/",
+  "https://website.bapenda.jatengprov.go.id/":
+    "https://bapenda.jatengprov.go.id/",
+  "https://sibisa.pemkomedan.go.id/": "https://disdukcapil.medan.go.id/",
+  "https://taringdukcapil.denpasarkota.go.id/": "https://denpasarkota.go.id/",
+};
+
+function upgradeUrl(url?: string | null): string | undefined {
+  if (!url) return undefined;
+  return LEGACY_URL_UPGRADES[url] ?? url;
+}
+
 function mapServiceRow(row: ServiceRow): BureaucracyService {
   return {
     slug: row.slug,
@@ -103,10 +125,16 @@ function mapServiceRow(row: ServiceRow): BureaucracyService {
     priceSummary: row.price_summary,
     isFreeBase: row.is_free_base,
     lastVerified: row.last_verified,
-    officialSources: row.official_sources ?? [],
+    officialSources: (row.official_sources ?? []).map((src) => ({
+      ...src,
+      url: upgradeUrl(src.url) ?? src.url,
+    })),
     questions: row.questions ?? [],
     requirements: row.requirements ?? [],
-    steps: row.steps ?? [],
+    steps: (row.steps ?? []).map((step) => ({
+      ...step,
+      linkUrl: upgradeUrl(step.linkUrl),
+    })),
     fees: row.fees ?? [],
     fieldTips: row.field_tips ?? [],
   };
@@ -117,7 +145,7 @@ function mapOverrideRow(row: OverrideRow): RegionalOverride {
     serviceSlug: row.service_slug,
     regionCode: row.region_code,
     localPortalName: row.local_portal_name ?? undefined,
-    localPortalUrl: row.local_portal_url ?? undefined,
+    localPortalUrl: upgradeUrl(row.local_portal_url),
     summary: row.summary,
     mppNote: row.mpp_note ?? undefined,
     extraRequirements: row.extra_requirements?.length
@@ -126,7 +154,12 @@ function mapOverrideRow(row: OverrideRow): RegionalOverride {
     omitRequirementIds: row.omit_requirement_ids?.length
       ? row.omit_requirement_ids
       : undefined,
-    extraSteps: row.extra_steps?.length ? row.extra_steps : undefined,
+    extraSteps: row.extra_steps?.length
+      ? row.extra_steps.map((step) => ({
+          ...step,
+          linkUrl: upgradeUrl(step.linkUrl),
+        }))
+      : undefined,
     extraTips: row.extra_tips?.length ? row.extra_tips : undefined,
     extraFeeNote: row.extra_fee_note ?? undefined,
   };
