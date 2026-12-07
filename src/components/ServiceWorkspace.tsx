@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import {
-  ArrowLeftIcon,
   CheckIcon,
   CopyIcon,
   ExternalLinkIcon,
@@ -236,18 +235,7 @@ export function ServiceWorkspace({
   };
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
-      {/* Breadcrumb */}
-      <div className="no-print mb-5">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 text-sm text-stone-600 transition-colors hover:text-stone-900"
-        >
-          <ArrowLeftIcon className="h-4 w-4" />
-          <span>Semua layanan</span>
-        </Link>
-      </div>
-
+    <div>
       {/* Header Layanan */}
       <header className="border-b border-[#e5e3dc] pb-6">
         <div className="flex flex-wrap items-center gap-2 text-xs text-stone-500">
@@ -813,6 +801,6 @@ export function ServiceWorkspace({
         regionCode={activeRegionInfo.code}
         regionLabel={activeRegionInfo.shortLabel}
       />
-    </main>
+    </div>
   );
 }

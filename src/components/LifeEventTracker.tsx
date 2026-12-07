@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo } from "react";
-import { ArrowLeftIcon, ArrowRightIcon } from "@/components/Icons";
+import { ArrowRightIcon } from "@/components/Icons";
 import { useChecklistCounts } from "@/lib/use-urusin-store";
 import type { BureaucracyService, LifeEventBundle } from "@/types/bureaucracy";
 
@@ -33,17 +33,7 @@ export function LifeEventTracker({
   const checkedCounts = useChecklistCounts(stepSlugs);
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
-      <div className="mb-5">
-        <Link
-          href="/#situasi-hidup"
-          className="inline-flex items-center gap-1.5 text-sm text-stone-600 transition-colors hover:text-stone-900"
-        >
-          <ArrowLeftIcon className="h-4 w-4" />
-          <span>Kembali ke Situasi Hidup</span>
-        </Link>
-      </div>
-
+    <div>
       <header className="border-b border-[#e5e3dc] pb-6">
         <span className="inline-block rounded bg-[#f3f1ea] px-2 py-0.5 font-mono text-xs font-medium text-stone-700">
           Panduan Berurutan · {bundle.steps.length} Tahap
@@ -132,6 +122,6 @@ export function LifeEventTracker({
           })}
         </ol>
       </section>
-    </main>
+    </div>
   );
 }

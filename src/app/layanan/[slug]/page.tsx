@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { ArrowLeftIcon } from "@/components/Icons";
 import { ServiceWorkspace } from "@/components/ServiceWorkspace";
 import {
   getAllRegions,
@@ -33,7 +36,25 @@ export async function generateMetadata({
   };
 }
 
-export default async function ServiceDetailPage({ params }: ServicePageProps) {
+function ServiceDetailFallback() {
+  return (
+    <div className="space-y-6" aria-busy="true" aria-label="Memuat panduan layanan">
+      <div className="space-y-3 border-b border-[#e5e3dc] pb-6">
+        <div className="h-4 w-48 rounded bg-[#ebe8e0]" />
+        <div className="h-8 w-72 rounded bg-[#ebe8e0]" />
+        <div className="h-4 w-full max-w-xl rounded bg-[#f3f1ea]" />
+      </div>
+      <div className="h-24 rounded-lg border border-[#e5e3dc] bg-white" />
+      <div className="h-48 rounded-lg border border-[#e5e3dc] bg-white" />
+    </div>
+  );
+}
+
+async function ServiceDetailContent({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
   const { slug } = await params;
   const service = await getServiceBySlug(slug);
 
@@ -52,5 +73,25 @@ export default async function ServiceDetailPage({ params }: ServicePageProps) {
       regions={regions}
       overrides={overrides}
     />
+  );
+}
+
+export default function ServiceDetailPage({ params }: ServicePageProps) {
+  return (
+    <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
+      <div className="no-print mb-5">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 text-sm text-stone-600 transition-colors hover:text-stone-900"
+        >
+          <ArrowLeftIcon className="h-4 w-4" />
+          <span>Semua layanan</span>
+        </Link>
+      </div>
+
+      <Suspense fallback={<ServiceDetailFallback />}>
+        <ServiceDetailContent params={params} />
+      </Suspense>
+    </main>
   );
 }
