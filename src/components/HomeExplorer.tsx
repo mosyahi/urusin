@@ -23,6 +23,9 @@ const CATEGORIES: Array<{ value: "semua" | ServiceCategory; label: string }> = [
   { value: "imigrasi", label: "Imigrasi" },
   { value: "kepolisian", label: "Kepolisian" },
   { value: "kesehatan", label: "Kesehatan" },
+  { value: "ketenagakerjaan", label: "Kerja / JHT" },
+  { value: "pernikahan", label: "Pernikahan" },
+  { value: "pertanahan", label: "Pertanahan" },
   { value: "pajak", label: "Pajak" },
   { value: "usaha", label: "Usaha" },
 ];
@@ -30,10 +33,10 @@ const CATEGORIES: Array<{ value: "semua" | ServiceCategory; label: string }> = [
 const QUICK_SEARCHES = [
   "KTP hilang",
   "Perpanjang SIM",
+  "Nikah KUA",
+  "Klaim JHT",
+  "Balik Nama SHM",
   "Paspor",
-  "NPWP Coretax",
-  "NIB UMKM",
-  "SKCK",
 ];
 
 export function HomeExplorer({ services, lifeEvents }: HomeExplorerProps) {

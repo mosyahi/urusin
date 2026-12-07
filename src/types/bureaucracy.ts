@@ -4,6 +4,9 @@ export type ServiceCategory =
   | "imigrasi"
   | "kepolisian"
   | "kesehatan"
+  | "ketenagakerjaan"
+  | "pernikahan"
+  | "pertanahan"
   | "pajak"
   | "usaha";
 
@@ -16,8 +19,16 @@ export type DocumentKind =
 
 export type ProcessChannel = "online" | "offline";
 
+export type RegionLevel =
+  | "nasional"
+  | "provinsi"
+  | "kota"
+  | "kabupaten"
+  | "kecamatan"
+  | "kelurahan";
+
 /**
- * Kode wilayah terbuka (string) agar penambahan provinsi/kota/kabupaten baru
+ * Kode wilayah terbuka (string) agar penambahan provinsi/kota/kabupaten/kecamatan/kelurahan
  * di Supabase langsung tampil tanpa perlu deploy ulang kode.
  */
 export type RegionCode = string;
@@ -25,15 +36,15 @@ export type RegionCode = string;
 export interface RegionInfo {
   code: RegionCode;
   name: string;
-  level: "nasional" | "provinsi" | "kota" | "kabupaten";
+  level: RegionLevel;
   shortLabel: string;
+  /** Induk wilayah: mis. kecamatan -> kota/kab -> provinsi -> nasional */
+  parentCode?: RegionCode | null;
   note: string;
 }
 
 /**
  * Kondisi kecocokan terhadap jawaban decision wizard.
- * Contoh: { kondisi: ["hilang", "rusak"] } berarti aktif jika jawaban pertanyaan "kondisi"
- * bernilai "hilang" atau "rusak".
  */
 export type ConditionMap = Record<string, string | string[]>;
 
@@ -79,7 +90,7 @@ export interface FeeItem {
   label: string;
   amount: number;
   note?: string;
-  /** true = PNBP / tarif resmi pemerintah, false = estimasi biaya pendukung (mis. tes kesehatan/materai) */
+  /** true = PNBP / tarif resmi pemerintah, false = estimasi biaya pendukung */
   isOfficialPnbp: boolean;
   /** Jika true, user bisa centang/hapus centang di kalkulator biaya */
   toggleable?: boolean;
@@ -101,7 +112,6 @@ export interface BureaucracyService {
   summary: string;
   keywords: string[];
   estimatedTime: string;
-  /** Ringkasan cepat biaya dasar untuk kartu beranda (mis. "Gratis (Rp0)" atau "Mulai Rp75.000") */
   priceSummary: string;
   isFreeBase: boolean;
   lastVerified: string;
@@ -114,8 +124,9 @@ export interface BureaucracyService {
 }
 
 /**
- * Model override daerah (siap dipetakan ke tabel `service_regional_overrides` di Supabase).
- * Hanya menyimpan perbedaan daerah terhadap standar nasional agar tidak terjadi duplikasi data.
+ * Model override bertingkat (Provinsi / Kota / Kabupaten / Kecamatan / Kelurahan).
+ * Saat user memilih wilayah tingkat bawah (mis. Kecamatan), sistem otomatis menggabungkan
+ * rantai aturan dari Nasional -> Provinsi -> Kota/Kab -> Kecamatan tanpa duplikasi data.
  */
 export interface RegionalOverride {
   serviceSlug: string;
@@ -136,7 +147,6 @@ export interface LifeEventStep {
   serviceSlug: string;
   title: string;
   reason: string;
-  /** Saran jawaban awal saat membuka layanan terkait */
   suggestedPreset?: Record<string, string>;
   externalNote?: string;
 }

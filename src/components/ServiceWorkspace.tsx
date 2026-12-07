@@ -13,9 +13,12 @@ import { ReportUpdateForm } from "@/components/ReportUpdateForm";
 import {
   CATEGORY_LABELS,
   DOCUMENT_KIND_LABELS,
+  REGION_LEVEL_LABELS,
   formatRupiah,
   getDefaultAnswers,
+  getRegionChain,
   matchesCondition,
+  resolveOverridesForChain,
   resolveServiceForUser,
 } from "@/lib/rules";
 import {
@@ -86,22 +89,72 @@ export function ServiceWorkspace({
     [service, savedAnswers, hashPreset]
   );
 
-  const activeOverride = useMemo(
-    () =>
-      region === "nasional"
-        ? undefined
-        : overrides.find((item) => item.regionCode === region),
-    [overrides, region]
-  );
-
-  const activeRegionInfo = useMemo(
-    () => regions.find((r) => r.code === region) ?? regions[0],
+  const regionChain = useMemo(
+    () => getRegionChain(regions, region),
     [regions, region]
   );
 
+  const activeOverrides = useMemo(
+    () => resolveOverridesForChain(overrides, regionChain),
+    [overrides, regionChain]
+  );
+
+  const activeRegionInfo = useMemo(
+    () => regionChain[regionChain.length - 1] ?? regions[0],
+    [regionChain, regions]
+  );
+
+  const provinces = useMemo(
+    () => regions.filter((r) => r.level === "provinsi"),
+    [regions]
+  );
+
+  const selectedProvince = useMemo(
+    () => regionChain.find((r) => r.level === "provinsi"),
+    [regionChain]
+  );
+
+  const citiesForProvince = useMemo(
+    () =>
+      selectedProvince
+        ? regions.filter(
+            (r) =>
+              r.parentCode === selectedProvince.code &&
+              (r.level === "kota" || r.level === "kabupaten")
+          )
+        : [],
+    [regions, selectedProvince]
+  );
+
+  const selectedCity = useMemo(
+    () =>
+      regionChain.find((r) => r.level === "kota" || r.level === "kabupaten"),
+    [regionChain]
+  );
+
+  const districtsForCity = useMemo(
+    () =>
+      selectedCity
+        ? regions.filter(
+            (r) =>
+              r.parentCode === selectedCity.code &&
+              (r.level === "kecamatan" || r.level === "kelurahan")
+          )
+        : [],
+    [regions, selectedCity]
+  );
+
+  const selectedDistrict = useMemo(
+    () =>
+      regionChain.find(
+        (r) => r.level === "kecamatan" || r.level === "kelurahan"
+      ),
+    [regionChain]
+  );
+
   const resolved = useMemo(
-    () => resolveServiceForUser(service, answers, activeOverride),
-    [service, answers, activeOverride]
+    () => resolveServiceForUser(service, answers, activeOverrides),
+    [service, answers, activeOverrides]
   );
 
   const visibleQuestions = useMemo(
@@ -276,63 +329,163 @@ export function ServiceWorkspace({
             <dt className="text-xs text-stone-500">Cakupan Aturan</dt>
             <dd className="mt-0.5 text-sm font-medium text-stone-900">
               {activeRegionInfo.shortLabel}
-              {activeOverride ? " (Ada kanal lokal)" : " (Standar nasional)"}
+              {activeOverrides.length > 0
+                ? ` (${activeOverrides.length} lapis lokal)`
+                : " (Standar nasional)"}
             </dd>
           </div>
         </dl>
       </header>
 
-      {/* Panel Domisili & Regional Override */}
+      {/* Panel Hierarki Wilayah (Nasional -> Provinsi -> Kota/Kab -> Kecamatan) */}
       <section className="mt-6 rounded-lg border border-[#e5e3dc] bg-white p-4 sm:p-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-2.5">
-            <MapPinIcon className="mt-0.5 h-4 w-4 shrink-0 text-[#b42318]" />
-            <div>
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <MapPinIcon className="h-4 w-4 shrink-0 text-[#b42318]" />
               <p className="text-sm font-medium text-stone-900">
-                Aturan Wilayah: {activeRegionInfo.name}
+                Lapisan Aturan Wilayah
               </p>
-              <p className="mt-0.5 text-xs leading-relaxed text-stone-600">
-                {activeOverride
-                  ? activeOverride.summary
-                  : region === "nasional"
-                    ? "Menampilkan aturan pusat yang berlaku umum. Pilih kota/provinsi jika ingin melihat kanal online & info MPP daerah."
-                    : `Belum ada aturan khusus daerah ${activeRegionInfo.shortLabel} untuk ${service.shortName} — panduan di bawah mengikuti standar nasional yang berlaku.`}
-              </p>
+            </div>
+
+            {/* Jejak rantai wilayah aktif */}
+            <div className="flex flex-wrap items-center gap-1 text-[11px]">
+              {regionChain.map((item, idx) => {
+                const hasOverride =
+                  item.code === "nasional" ||
+                  activeOverrides.some((ov) => ov.region.code === item.code);
+                return (
+                  <span key={item.code} className="inline-flex items-center gap-1">
+                    {idx > 0 && <span className="text-stone-400">›</span>}
+                    <span
+                      className={`rounded px-1.5 py-0.5 font-medium ${
+                        hasOverride
+                          ? "bg-[#fef3f2] text-[#b42318]"
+                          : "bg-[#f3f1ea] text-stone-600"
+                      }`}
+                    >
+                      {item.shortLabel}
+                    </span>
+                  </span>
+                );
+              })}
             </div>
           </div>
 
-          <select
-            aria-label="Ubah domisili untuk layanan ini"
-            value={region}
-            onChange={(e) => handleSelectRegion(e.target.value as RegionCode)}
-            className="no-print shrink-0 cursor-pointer rounded-md border border-[#d6d3c9] bg-[#faf9f5] px-2.5 py-1.5 text-xs font-medium text-stone-800 focus:border-[#b42318] focus:outline-none"
-          >
-            {regions.map((r) => (
-              <option key={r.code} value={r.code}>
-                {r.shortLabel}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        {activeOverride && (activeOverride.localPortalUrl || activeOverride.mppNote) && (
-          <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 border-t border-[#f0eee8] pt-3 text-xs">
-            {activeOverride.mppNote && (
-              <p className="text-stone-600">{activeOverride.mppNote}</p>
-            )}
-            {activeOverride.localPortalUrl && activeOverride.localPortalName && (
-              <a
-                href={activeOverride.localPortalUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-medium text-[#b42318] hover:underline"
+          {/* Pemilih bertingkat Provinsi -> Kota/Kab -> Kecamatan */}
+          <div className="no-print grid gap-2 sm:grid-cols-3">
+            <label className="block text-[11px] text-stone-500">
+              <span>Provinsi</span>
+              <select
+                aria-label="Pilih provinsi"
+                value={selectedProvince?.code ?? "nasional"}
+                onChange={(e) => handleSelectRegion(e.target.value as RegionCode)}
+                className="mt-1 w-full cursor-pointer rounded-md border border-[#d6d3c9] bg-[#faf9f5] px-2.5 py-1.5 text-xs font-medium text-stone-800 focus:border-[#b42318] focus:bg-white focus:outline-none"
               >
-                <span>{activeOverride.localPortalName}</span>
-                <ExternalLinkIcon className="h-3.5 w-3.5" />
-              </a>
-            )}
+                <option value="nasional">Nasional (Semua Provinsi)</option>
+                {provinces.map((p) => (
+                  <option key={p.code} value={p.code}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="block text-[11px] text-stone-500">
+              <span>Kota / Kabupaten</span>
+              <select
+                aria-label="Pilih kota atau kabupaten"
+                disabled={!selectedProvince || citiesForProvince.length === 0}
+                value={selectedCity?.code ?? ""}
+                onChange={(e) =>
+                  handleSelectRegion(
+                    (e.target.value || selectedProvince?.code || "nasional") as RegionCode
+                  )
+                }
+                className="mt-1 w-full cursor-pointer rounded-md border border-[#d6d3c9] bg-[#faf9f5] px-2.5 py-1.5 text-xs font-medium text-stone-800 focus:border-[#b42318] focus:bg-white focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <option value="">
+                  {selectedProvince ? "Semua Kota/Kab" : "Pilih provinsi dulu"}
+                </option>
+                {citiesForProvince.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="block text-[11px] text-stone-500">
+              <span>Kecamatan</span>
+              <select
+                aria-label="Pilih kecamatan"
+                disabled={!selectedCity || districtsForCity.length === 0}
+                value={selectedDistrict?.code ?? ""}
+                onChange={(e) =>
+                  handleSelectRegion(
+                    (e.target.value || selectedCity?.code || "nasional") as RegionCode
+                  )
+                }
+                className="mt-1 w-full cursor-pointer rounded-md border border-[#d6d3c9] bg-[#faf9f5] px-2.5 py-1.5 text-xs font-medium text-stone-800 focus:border-[#b42318] focus:bg-white focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <option value="">
+                  {selectedCity
+                    ? districtsForCity.length > 0
+                      ? "Semua Kecamatan"
+                      : "Ikuti aturan kota/kab"
+                    : "Pilih kota/kab dulu"}
+                </option>
+                {districtsForCity.map((d) => (
+                  <option key={d.code} value={d.code}>
+                    {d.name}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
-        )}
+
+          {activeOverrides.length > 0 ? (
+            <div className="space-y-2.5 border-t border-[#f0eee8] pt-3">
+              {activeOverrides.map(({ region: reg, override: ov }) => (
+                <div
+                  key={reg.code}
+                  className="rounded-md border border-[#f0eee8] bg-[#faf9f5] px-3.5 py-2.5 text-xs"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-semibold text-stone-900">
+                      {REGION_LEVEL_LABELS[reg.level]} · {reg.name}
+                    </span>
+                    {ov.localPortalUrl && ov.localPortalName && (
+                      <a
+                        href={ov.localPortalUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-medium text-[#b42318] hover:underline"
+                      >
+                        <span>{ov.localPortalName}</span>
+                        <ExternalLinkIcon className="h-3 w-3" />
+                      </a>
+                    )}
+                  </div>
+                  <p className="mt-1 leading-relaxed text-stone-600">
+                    {ov.summary}
+                  </p>
+                  {ov.mppNote && (
+                    <p className="mt-1 text-[11px] text-stone-500">
+                      {ov.mppNote}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-xs leading-relaxed text-stone-600">
+              {region === "nasional"
+                ? "Menampilkan aturan pusat yang berlaku umum. Pilih provinsi, kota/kabupaten, hingga kecamatan untuk melihat kanal lokal, Bapenda, dan info MPP."
+                : `Aturan khusus ${activeRegionInfo.name} untuk ${service.shortName} mengikuti standar nasional yang berlaku seragam di seluruh Indonesia.`}
+            </p>
+          )}
+        </div>
       </section>
 
       {/* 1. Interactive Decision Wizard */}
@@ -745,12 +898,15 @@ export function ServiceWorkspace({
               </p>
             </div>
 
-            {activeOverride?.extraFeeNote && (
-              <p className="mt-2.5 border-t border-[#e5e3dc] pt-2.5 text-xs leading-relaxed text-stone-600">
-                <strong>Catatan wilayah ({activeRegionInfo.shortLabel}): </strong>
-                {activeOverride.extraFeeNote}
+            {resolved.feeNotes.map((item) => (
+              <p
+                key={item.regionLabel + item.note}
+                className="mt-2.5 border-t border-[#e5e3dc] pt-2.5 text-xs leading-relaxed text-stone-600"
+              >
+                <strong>Catatan wilayah ({item.regionLabel}): </strong>
+                {item.note}
               </p>
-            )}
+            ))}
           </div>
         </div>
       </section>

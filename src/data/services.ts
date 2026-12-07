@@ -1698,4 +1698,469 @@ export const SERVICES: BureaucracyService[] = [
       "Pastikan data NIK & alamat di KTP sudah sinkron dengan DJP agar proses verifikasi otomatis di OSS tidak tertolak.",
     ],
   },
+
+  {
+    slug: "nikah-kua",
+    name: "Daftar Nikah KUA (SIMKAH)",
+    shortName: "Nikah KUA",
+    category: "pernikahan",
+    agency: "Kementerian Agama (KUA Kecamatan)",
+    summary:
+      "Pendaftaran nikah secara daring lewat SIMKAH untuk akad di kantor KUA (gratis Rp0) maupun di luar KUA, termasuk pengurusan surat numpang nikah.",
+    keywords: [
+      "nikah",
+      "kua",
+      "simkah",
+      "buku nikah",
+      "numpang nikah",
+      "n1",
+      "n2",
+      "n4",
+      "surat pengantar nikah",
+      "kawin",
+    ],
+    estimatedTime: "Daftar minimal 10 hari kerja sebelum akad",
+    priceSummary: "Rp0 (di KUA) · Rp600.000 (luar KUA)",
+    isFreeBase: true,
+    lastVerified: "Desember 2026",
+    officialSources: [
+      {
+        label: "SIMKAH — Sistem Informasi Manajemen Nikah Kemenag",
+        url: "https://simkah4.kemenag.go.id/",
+      },
+      {
+        label: "PP No. 59 Tahun 2018 (PNBP Nikah di Luar KUA)",
+        url: "https://kemenag.go.id/",
+      },
+    ],
+    questions: [
+      {
+        id: "lokasi",
+        label: "Di mana akad nikah akan dilangsungkan?",
+        defaultValue: "kua",
+        options: [
+          {
+            value: "kua",
+            label: "Di Kantor KUA (Hari & Jam Kerja)",
+            hint: "Gratis Rp0 resmi negara",
+          },
+          {
+            value: "luar_kua",
+            label: "Di Luar KUA / Rumah / Gedung / Akhir Pekan",
+            hint: "Tarif PNBP resmi Rp600.000",
+          },
+        ],
+      },
+      {
+        id: "domisili",
+        label: "Apakah lokasi KUA sesuai alamat KTP calon pengantin?",
+        defaultValue: "sesuai",
+        options: [
+          { value: "sesuai", label: "Sesuai Kecamatan KTP" },
+          {
+            value: "numpang",
+            label: "Beda Kecamatan (Numpang Nikah)",
+            hint: "Perlu surat rekomendasi dari KUA domisili asal",
+          },
+        ],
+      },
+    ],
+    requirements: [
+      {
+        id: "kua-n1",
+        title: "Surat Pengantar Nikah (Model N1) dari Kelurahan / Desa",
+        detail:
+          "Diurus di kantor Kelurahan/Desa sesuai domisili KTP (umumnya diawali surat pengantar RT/RW setempat).",
+        kind: "asli",
+      },
+      {
+        id: "kua-ktp-kk",
+        title: "e-KTP, Kartu Keluarga (KK), & Akta Kelahiran kedua calon pengantin",
+        detail: "Bawa asli saat verifikasi di KUA dan siapkan masing-masing 2 lembar fotokopi.",
+        kind: "asli",
+        sourceServiceSlug: "ktp-elektronik",
+      },
+      {
+        id: "kua-pasfoto",
+        title: "Pasfoto latar biru ukuran 2x3 (4 lembar) & 4x6 (2 lembar) + file digital",
+        detail: "Berpakaian rapi/sopan; file digital diunggah ke SIMKAH untuk pencetakan buku nikah.",
+        kind: "lainnya",
+      },
+      {
+        id: "kua-rekomendasi",
+        title: "Surat Rekomendasi Nikah dari KUA Kecamatan domisili asal",
+        detail:
+          "Wajib jika akad nikah dilangsungkan di luar kecamatan alamat KTP calon pengantin (numpang nikah).",
+        kind: "asli",
+        when: { domisili: "numpang" },
+      },
+      {
+        id: "kua-kesehatan",
+        title: "Surat keterangan sehat / imunisasi TT calon pengantin dari Puskesmas",
+        detail:
+          "Sebagian besar KUA mensyaratkan pemeriksaan kesehatan pranikah / sertifikat Elsimil BKKBN (gratis di Puskesmas).",
+        kind: "asli",
+      },
+      {
+        id: "kua-billing",
+        title: "Bukti bayar kode billing PNBP Rp600.000 (bank/Pos/e-wallet)",
+        detail:
+          "Kode billing diterbitkan setelah berkas diverifikasi di KUA/SIMKAH — bayar langsung ke kas negara, bukan tunai ke penghulu.",
+        kind: "digital",
+        when: { lokasi: "luar_kua" },
+      },
+    ],
+    steps: [
+      {
+        id: "kua-step-kelurahan",
+        title: "Urus surat pengantar nikah (N1) di Kelurahan/Desa domisili",
+        description:
+          "Datangi RT/RW (bila diminta kelurahan setempat) lalu ke kantor Kelurahan/Desa membawa KTP, KK, dan surat pernyataan belum pernah menikah bermaterai untuk menerbitkan formulir N1.",
+        channel: "offline",
+      },
+      {
+        id: "kua-step-simkah",
+        title: "Daftar jadwal akad secara online di SIMKAH Kemenag",
+        description:
+          "Buka simkah4.kemenag.go.id, pilih Provinsi, Kabupaten/Kota, dan KUA Kecamatan tujuan, tentukan tanggal & jam akad, lalu isi biodata kedua calon pengantin dan wali nikah.",
+        channel: "online",
+        linkLabel: "Buka Portal SIMKAH Kemenag",
+        linkUrl: "https://simkah4.kemenag.go.id/",
+        tip: "Pendaftaran idealnya dilakukan paling lambat 10 hari kerja sebelum hari akad agar tidak perlu surat dispensasi dari Camat.",
+      },
+      {
+        id: "kua-step-verifikasi",
+        title: "Verifikasi berkas fisik, bimbingan perkawinan & cek wali di KUA",
+        description:
+          "Datang ke KUA Kecamatan tujuan bersama calon pasangan & wali nikah membawa berkas asli. Jika memilih akad di luar KUA, bayar kode billing PNBP Rp600.000 lewat bank/QRIS resmi.",
+        channel: "offline",
+      },
+    ],
+    fees: [
+      {
+        id: "kua-fee-gratis",
+        label: "PNBP Pencatatan Nikah di Kantor KUA (Hari & Jam Kerja)",
+        amount: 0,
+        note: "100% gratis sesuai PP No. 59 Tahun 2018.",
+        isOfficialPnbp: true,
+        when: { lokasi: "kua" },
+      },
+      {
+        id: "kua-fee-luar",
+        label: "PNBP Pencatatan Nikah di Luar Kantor KUA / Luar Jam Kerja",
+        amount: 600000,
+        note: "Disetor langsung ke kas negara melalui kode billing MPN G3 (PP 59/2018).",
+        isOfficialPnbp: true,
+        when: { lokasi: "luar_kua" },
+      },
+      {
+        id: "kua-opt-materai",
+        label: "Estimasi Materai Rp10.000 (surat pernyataan belum menikah)",
+        amount: 10000,
+        isOfficialPnbp: false,
+        toggleable: true,
+        defaultSelected: true,
+      },
+    ],
+    fieldTips: [
+      "Setelah akad selesai dan Buku Nikah terbit, segera lanjutkan pisah KK dan ubah status e-KTP (lihat paket Situasi Hidup: Baru Menikah).",
+      "Untuk pencatatan perkawinan non-Islam, pencatatan dilakukan di Dinas Dukcapil kota/kabupaten setempat (gratis Rp0) setelah pemberkatan agama.",
+    ],
+  },
+
+  {
+    slug: "bpjs-ketenagakerjaan-jht",
+    name: "Klaim JHT BPJS Ketenagakerjaan",
+    shortName: "Klaim JHT",
+    category: "ketenagakerjaan",
+    agency: "BPJS Ketenagakerjaan (JMO / Lapak Asik)",
+    summary:
+      "Pencairan saldo Jaminan Hari Tua (JHT) setelah resign/PHK lewat aplikasi JMO (saldo ≤ Rp10 juta) atau Lapak Asik (saldo > Rp10 juta).",
+    keywords: [
+      "jht",
+      "bpjs ketenagakerjaan",
+      "bpjstk",
+      "jmo",
+      "lapak asik",
+      "resign",
+      "phk",
+      "cairkan jht",
+      "paklaring",
+    ],
+    estimatedTime: "JMO: 1 hari kerja · Lapak Asik: 5 hari kerja",
+    priceSummary: "Gratis (Rp0)",
+    isFreeBase: true,
+    lastVerified: "Desember 2026",
+    officialSources: [
+      {
+        label: "Portal Resmi Lapak Asik BPJS Ketenagakerjaan",
+        url: "https://lapakasik.bpjsketenagakerjaan.go.id/",
+      },
+      {
+        label: "BPJS Ketenagakerjaan — Aplikasi JMO",
+        url: "https://www.bpjsketenagakerjaan.go.id/",
+      },
+    ],
+    questions: [
+      {
+        id: "saldo",
+        label: "Berapa perkiraan total saldo JHT Anda saat ini?",
+        defaultValue: "bawah_10jt",
+        options: [
+          {
+            value: "bawah_10jt",
+            label: "Di bawah / sama dengan Rp10 Juta",
+            hint: "Cair tercepat lewat aplikasi JMO di HP",
+          },
+          {
+            value: "atas_10jt",
+            label: "Di atas Rp10 Juta",
+            hint: "Lewat portal Lapak Asik (wawancara video call) atau cabang",
+          },
+        ],
+      },
+      {
+        id: "jenis_klaim",
+        label: "Alasan pengajuan klaim JHT?",
+        defaultValue: "resign_phk",
+        options: [
+          { value: "resign_phk", label: "Resign / PHK / Habis Kontrak (100%)" },
+          {
+            value: "sebagian_10",
+            label: "Klaim Sebagian 10% (Masih Bekerja, Kepesertaan ≥ 10 Tahun)",
+          },
+        ],
+      },
+    ],
+    requirements: [
+      {
+        id: "jht-ktp",
+        title: "e-KTP asli & data NIK sinkron Dukcapil",
+        kind: "digital",
+        sourceServiceSlug: "ktp-elektronik",
+      },
+      {
+        id: "jht-kartu",
+        title: "Kartu Peserta BPJS Ketenagakerjaan (fisik atau kartu digital di JMO)",
+        detail:
+          "Pastikan status kepesertaan dari perusahaan lama sudah dinonaktifkan (minimal 1 bulan setelah tanggal berhenti kerja untuk resign/PHK).",
+        kind: "digital",
+      },
+      {
+        id: "jht-rekening",
+        title: "Rekening bank aktif atas nama sendiri (tidak boleh atas nama orang lain)",
+        kind: "digital",
+      },
+      {
+        id: "jht-paklaring",
+        title: "Surat Keterangan Berhenti Bekerja / Paklaring / Surat PHK",
+        detail: "Wajib diunggah pada jalur Lapak Asik atau jika ada beberapa kartu KPJ yang belum digabung.",
+        kind: "digital",
+        when: { saldo: "atas_10jt", jenis_klaim: "resign_phk" },
+      },
+      {
+        id: "jht-kk",
+        title: "Kartu Keluarga (KK) terbaru",
+        kind: "digital",
+        when: { saldo: "atas_10jt" },
+        sourceServiceSlug: "kartu-keluarga",
+      },
+      {
+        id: "jht-npwp",
+        title: "NPWP / NIK tervalidasi pajak (wajib jika saldo > Rp50 Juta)",
+        detail:
+          "Saldo JHT di atas Rp50 juta dikenakan PPh 21 final progresif sesuai aturan perpajakan.",
+        kind: "digital",
+        optional: true,
+        sourceServiceSlug: "npwp-coretax",
+      },
+    ],
+    steps: [
+      {
+        id: "jht-step-jmo",
+        title: "Ajukan klaim langsung lewat aplikasi JMO (saldo ≤ Rp10 Juta)",
+        description:
+          "Buka aplikasi JMO, lakukan Pengkinian Data terlebih dahulu, lalu pilih menu Jaminan Hari Tua > Klaim JHT, lakukan verifikasi biometrik wajah, dan masukkan nomor rekening. Dana biasanya cair dalam 1 hari kerja.",
+        channel: "online",
+        linkLabel: "Info Resmi BPJS Ketenagakerjaan",
+        linkUrl: "https://www.bpjsketenagakerjaan.go.id/",
+        when: { saldo: "bawah_10jt" },
+        tip: "Jika punya lebih dari 1 kartu KPJ, pastikan semua kartu sudah digabungkan (amalgamasi) di menu Pengkinian Data JMO agar seluruh saldo cair sekaligus.",
+      },
+      {
+        id: "jht-step-lapakasik",
+        title: "Daftar antrean & unggah berkas di portal Lapak Asik (saldo > Rp10 Juta)",
+        description:
+          "Kunjungi lapakasik.bpjsketenagakerjaan.go.id, isi data diri, unggah scan KTP, KK, kartu KPJ, paklaring, dan buku tabungan, lalu tunggu jadwal wawancara singkat via video call WhatsApp resmi petugas BPJS.",
+        channel: "online",
+        linkLabel: "Buka Portal Lapak Asik",
+        linkUrl: "https://lapakasik.bpjsketenagakerjaan.go.id/",
+        when: { saldo: "atas_10jt" },
+        tip: "Siapkan berkas asli di samping Anda saat jadwal video call karena petugas akan meminta Anda menunjukkannya ke kamera.",
+      },
+      {
+        id: "jht-step-cabang",
+        title: "Alternatif offline: Kantor Cabang BPJS Ketenagakerjaan terdekat",
+        description:
+          "Datang ke kantor cabang hanya jika terjadi perbedaan ejaan nama/tanggal lahir antar kartu KPJ dengan e-KTP sehingga gagal verifikasi otomatis.",
+        channel: "offline",
+      },
+    ],
+    fees: [
+      {
+        id: "jht-fee-admin",
+        label: "Biaya pengajuan klaim JHT (JMO / Lapak Asik / Kantor Cabang)",
+        amount: 0,
+        note: "Gratis tanpa potongan calo/admin. Untuk saldo > Rp50 juta berlaku potongan PPh 21 final resmi negara.",
+        isOfficialPnbp: true,
+      },
+    ],
+    fieldTips: [
+      "Jangan gunakan jasa calo pencairan JHT — seluruh proses JMO dan Lapak Asik gratis dan langsung ditransfer ke rekening pribadi Anda.",
+      "Pastikan HRD perusahaan lama sudah melaporkan penonaktifan kepesertaan Anda; klaim resign/PHK bisa diajukan 1 bulan sejak tanggal nonaktif.",
+    ],
+  },
+
+  {
+    slug: "balik-nama-sertifikat-tanah",
+    name: "Balik Nama Sertifikat Tanah (SHM)",
+    shortName: "Balik Nama SHM",
+    category: "pertanahan",
+    agency: "Kementerian ATR/BPN (Kantor Pertanahan)",
+    summary:
+      "Peralihan hak kepemilikan sertifikat tanah (SHM/SHGB) karena jual beli (AJB) maupun pewarisan di Kantor Pertanahan (BPN).",
+    keywords: [
+      "shm",
+      "sertifikat tanah",
+      "balik nama",
+      "bpn",
+      "atr bpn",
+      "ajb",
+      "ppat",
+      "bphtb",
+      "waris",
+      "sentuh tanahku",
+    ],
+    estimatedTime: "5 hari kerja di BPN (setelah berkas & pajak lengkap)",
+    priceSummary: "PNBP (Nilai Tanah ÷ 1.000) + Rp50.000",
+    isFreeBase: false,
+    lastVerified: "Desember 2026",
+    officialSources: [
+      {
+        label: "Kementerian ATR/BPN & Aplikasi Sentuh Tanahku",
+        url: "https://www.atrbpn.go.id/",
+      },
+      {
+        label: "PP No. 128 Tahun 2015 (Tarif PNBP ATR/BPN)",
+        url: "https://www.atrbpn.go.id/",
+      },
+    ],
+    questions: [
+      {
+        id: "alasan",
+        label: "Dasar peralihan / balik nama sertifikat tanah?",
+        defaultValue: "jual_beli",
+        options: [
+          { value: "jual_beli", label: "Jual Beli (Akta Jual Beli / AJB)" },
+          { value: "waris", label: "Pewarisan (Turun Waris)" },
+        ],
+      },
+    ],
+    requirements: [
+      {
+        id: "shm-sertifikat",
+        title: "Sertifikat tanah asli (SHM / SHGB)",
+        detail: "Sudah dilakukan pengecekan kesesuaian data fisik & yuridis di BPN.",
+        kind: "asli",
+      },
+      {
+        id: "shm-ajb",
+        title: "Akta Jual Beli (AJB) asli dari PPAT",
+        kind: "asli",
+        when: { alasan: "jual_beli" },
+      },
+      {
+        id: "shm-waris",
+        title: "Surat Kematian & Surat Keterangan Waris (SKW) / Akta Waris",
+        detail:
+          "Untuk WNI pribumi dibuat ahli waris disaksikan 2 saksi dan dikuatkan Lurah + Camat; bagi golongan tertentu dibuat Notaris/Balai Harta Peninggalan.",
+        kind: "asli",
+        when: { alasan: "waris" },
+      },
+      {
+        id: "shm-ktp-kk",
+        title: "Fotokopi e-KTP & Kartu Keluarga (KK) penjual/pewaris & pembeli/ahli waris",
+        kind: "fotokopi",
+        sourceServiceSlug: "ktp-elektronik",
+      },
+      {
+        id: "shm-bpjs",
+        title: "Bukti Kepesertaan JKN / BPJS Kesehatan Aktif (pembeli)",
+        detail:
+          "Syarat wajib nasional berdasarkan Inpres No. 1 Tahun 2022 untuk pendaftaran peralihan hak karena jual beli.",
+        kind: "digital",
+        when: { alasan: "jual_beli" },
+        sourceServiceSlug: "bpjs-kesehatan",
+      },
+      {
+        id: "shm-sppt-pbb",
+        title: "Fotokopi SPPT PBB tahun berjalan & bukti lunas PBB",
+        kind: "fotokopi",
+      },
+      {
+        id: "shm-pajak",
+        title: "Bukti setor SSB BPHTB (pembeli/ahli waris) & SSP PPh Final 2,5% (penjual)",
+        detail:
+          "BPHTB dibayar ke Bapenda kabupaten/kota (5% x (Nilai Transaksi - NPOPTKP daerah)); untuk waris ada NPOPTKP waris yang lebih besar dan bebas PPh jika ada SKB Waris dari DJP.",
+        kind: "asli",
+      },
+    ],
+    steps: [
+      {
+        id: "shm-step-cek",
+        title: "Cek keaslian sertifikat & status sengketa lewat Sentuh Tanahku / BPN",
+        description:
+          "Pastikan sertifikat asli, tidak dalam blokir/sengketa, dan PBB tidak menunggak sebelum menandatangani AJB atau membayar lunas.",
+        channel: "online",
+        linkLabel: "Portal Resmi ATR/BPN",
+        linkUrl: "https://www.atrbpn.go.id/",
+        tip: "Gunakan aplikasi resmi Sentuh Tanahku untuk memantau progres berkas balik nama di Kantor Pertanahan secara real-time.",
+      },
+      {
+        id: "shm-step-ajb",
+        title: "Pelunasan BPHTB & PPh, lalu tanda tangan AJB di PPAT",
+        description:
+          "Penjual melunasi PPh Final 2,5% (DJP) dan pembeli melunasi BPHTB (Bapenda kota/kabupaten). Setelah pajak tervalidasi, tanda tangan AJB di hadapan PPAT.",
+        channel: "offline",
+        when: { alasan: "jual_beli" },
+      },
+      {
+        id: "shm-step-bpn",
+        title: "Pendaftaran balik nama di Kantor Pertanahan (BPN) setempat",
+        description:
+          "Daftarkan berkas lengkap di loket Kantor Pertanahan kabupaten/kota (bisa mandiri untuk waris/jual beli atau melalui PPAT), bayar SPS PNBP resmi di bank/MPN, dan tunggu pencatatan nama baru (± 5 hari kerja).",
+        channel: "offline",
+        tip: "Banyak Kantor Pertanahan kini menerbitkan Sertifikat Elektronik (e-SHM) yang salinannya bisa diakses langsung di aplikasi Sentuh Tanahku.",
+      },
+    ],
+    fees: [
+      {
+        id: "shm-pnbp-cek",
+        label: "PNBP Pengecekan Sertifikat di BPN (PP 128/2015)",
+        amount: 50000,
+        isOfficialPnbp: true,
+      },
+      {
+        id: "shm-pnbp-baliknama",
+        label: "PNBP Balik Nama BPN — komponen tetap (di luar 1‰ Nilai Tanah)",
+        amount: 50000,
+        note: "Rumus resmi PP 128/2015: (Nilai Tanah berdasarkan ZNT ÷ 1.000) + Rp50.000. Contoh: nilai tanah Rp500 juta → PNBP Rp550.000. Di luar BPHTB daerah & honor PPAT.",
+        isOfficialPnbp: true,
+      },
+    ],
+    fieldTips: [
+      "Besaran NPOPTKP (batas bebas pajak BPHTB) berbeda di setiap kota/kabupaten — cek aturan Bapenda setempat sebelum menghitung estimasi BPHTB.",
+      "Untuk balik nama waris, ahli waris dapat mengajukan Surat Keterangan Bebas (SKB) PPh Waris di KPP (gratis) agar tidak dikenakan PPh 2,5%.",
+    ],
+  },
 ];

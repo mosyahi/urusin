@@ -31,6 +31,7 @@ interface RegionRow {
   name: string;
   level: RegionInfo["level"];
   short_label: string;
+  parent_code: string | null;
   note: string;
 }
 
@@ -84,6 +85,7 @@ function mapRegionRow(row: RegionRow): RegionInfo {
     name: row.name,
     level: row.level,
     shortLabel: row.short_label,
+    parentCode: row.parent_code ?? null,
     note: row.note,
   };
 }
@@ -182,7 +184,7 @@ export async function getAllRegions(): Promise<RegionInfo[]> {
 
   const rows = await supabaseSelect<RegionRow>(
     "regions",
-    "select=code,name,level,short_label,note&is_active=eq.true&order=sort_order.asc,name.asc"
+    "select=code,name,level,short_label,parent_code,note&is_active=eq.true&order=sort_order.asc,name.asc"
   );
   if (rows && rows.length > 0) {
     return rows.map(mapRegionRow);
@@ -193,6 +195,21 @@ export async function getAllRegions(): Promise<RegionInfo[]> {
 export async function getRegionByCode(code: RegionCode): Promise<RegionInfo> {
   const regions = await getAllRegions();
   return regions.find((region) => region.code === code) ?? regions[0];
+}
+
+export async function getAllRegionalOverrides(): Promise<RegionalOverride[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(CACHE_TAGS.catalog, CACHE_TAGS.overrides);
+
+  const rows = await supabaseSelect<OverrideRow>(
+    "service_regional_overrides",
+    "select=*&is_published=eq.true"
+  );
+  if (rows && rows.length > 0) {
+    return rows.map(mapOverrideRow);
+  }
+  return REGIONAL_OVERRIDES;
 }
 
 export async function getOverridesForService(

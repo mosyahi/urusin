@@ -31,9 +31,9 @@ const lines = [
 
 REGIONS.forEach((region, index) => {
   lines.push(
-    `insert into public.regions (code, name, level, short_label, note, sort_order, is_active)` +
-      `\nvalues (${sqlStr(region.code)}, ${sqlStr(region.name)}, ${sqlStr(region.level)}, ${sqlStr(region.shortLabel)}, ${sqlStr(region.note)}, ${(index + 1) * 10}, true)` +
-      `\non conflict (code) do update set name = excluded.name, level = excluded.level, short_label = excluded.short_label, note = excluded.note, sort_order = excluded.sort_order, is_active = true;`
+    `insert into public.regions (code, name, level, short_label, parent_code, note, sort_order, is_active)` +
+      `\nvalues (${sqlStr(region.code)}, ${sqlStr(region.name)}, ${sqlStr(region.level)}, ${sqlStr(region.shortLabel)}, ${sqlStr(region.parentCode ?? null)}, ${sqlStr(region.note)}, ${(index + 1) * 10}, true)` +
+      `\non conflict (code) do update set name = excluded.name, level = excluded.level, short_label = excluded.short_label, parent_code = excluded.parent_code, note = excluded.note, sort_order = excluded.sort_order, is_active = true;`
   );
 });
 
