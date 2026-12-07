@@ -112,10 +112,11 @@ create index if not exists idx_life_events_published_sort
 create index if not exists idx_reports_status_created
   on public.community_reports (status, created_at desc);
 
--- Trigger updated_at otomatis
+-- Trigger updated_at otomatis (search_path dikunci demi keamanan Postgres)
 create or replace function public.set_updated_at()
 returns trigger
 language plpgsql
+set search_path = ''
 as $$
 begin
   new.updated_at = now();
@@ -155,25 +156,34 @@ alter table public.service_regional_overrides enable row level security;
 alter table public.life_events enable row level security;
 alter table public.community_reports enable row level security;
 
+-- Ekspos akses tabel secara eksplisit ke Data API (dipadukan dengan RLS ketat)
+grant usage on schema public to anon, authenticated;
+grant select on public.regions, public.services, public.service_regional_overrides, public.life_events to anon, authenticated;
+grant insert on public.community_reports to anon, authenticated;
+
 -- Public read policies
 drop policy if exists "Public can read active regions" on public.regions;
 create policy "Public can read active regions"
   on public.regions for select
+  to anon, authenticated
   using (is_active = true);
 
 drop policy if exists "Public can read published services" on public.services;
 create policy "Public can read published services"
   on public.services for select
+  to anon, authenticated
   using (is_published = true);
 
 drop policy if exists "Public can read published regional overrides" on public.service_regional_overrides;
 create policy "Public can read published regional overrides"
   on public.service_regional_overrides for select
+  to anon, authenticated
   using (is_published = true);
 
 drop policy if exists "Public can read published life events" on public.life_events;
 create policy "Public can read published life events"
   on public.life_events for select
+  to anon, authenticated
   using (is_published = true);
 
 -- Public insert-only policy for community reports (status dipaksa 'pending')

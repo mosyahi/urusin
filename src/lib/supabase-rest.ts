@@ -17,6 +17,21 @@ function getBaseConfig(): { url: string; anonKey: string } | null {
   return { url, anonKey };
 }
 
+function buildRestHeaders(
+  apiKey: string,
+  extra?: Record<string, string>
+): Record<string, string> {
+  const headers: Record<string, string> = {
+    apikey: apiKey,
+    ...extra,
+  };
+  // Legacy JWT keys (anon/service_role) juga memakai Bearer header; modern sb_publishable_/sb_secret_ cukup via apikey
+  if (apiKey.startsWith("eyJ")) {
+    headers.Authorization = `Bearer ${apiKey}`;
+  }
+  return headers;
+}
+
 export async function supabaseSelect<T>(
   table: string,
   query: string
@@ -29,11 +44,9 @@ export async function supabaseSelect<T>(
 
   try {
     const res = await fetch(`${config.url}/rest/v1/${table}?${query}`, {
-      headers: {
-        apikey: config.anonKey,
-        Authorization: `Bearer ${config.anonKey}`,
+      headers: buildRestHeaders(config.anonKey, {
         Accept: "application/json",
-      },
+      }),
       signal: controller.signal,
     });
 
@@ -61,12 +74,10 @@ export async function supabaseInsert(
   try {
     const res = await fetch(`${config.url}/rest/v1/${table}`, {
       method: "POST",
-      headers: {
-        apikey: config.anonKey,
-        Authorization: `Bearer ${config.anonKey}`,
+      headers: buildRestHeaders(config.anonKey, {
         "Content-Type": "application/json",
         Prefer: "return=minimal",
-      },
+      }),
       body: JSON.stringify(payload),
       signal: controller.signal,
     });
@@ -101,11 +112,9 @@ export async function supabaseAdminSelect<T>(
 
   try {
     const res = await fetch(`${config.url}/rest/v1/${table}?${query}`, {
-      headers: {
-        apikey: config.serviceRoleKey,
-        Authorization: `Bearer ${config.serviceRoleKey}`,
+      headers: buildRestHeaders(config.serviceRoleKey, {
         Accept: "application/json",
-      },
+      }),
       signal: controller.signal,
     });
 
@@ -137,12 +146,10 @@ export async function supabaseAdminPatch(
   try {
     const res = await fetch(`${config.url}/rest/v1/${table}?${filterQuery}`, {
       method: "PATCH",
-      headers: {
-        apikey: config.serviceRoleKey,
-        Authorization: `Bearer ${config.serviceRoleKey}`,
+      headers: buildRestHeaders(config.serviceRoleKey, {
         "Content-Type": "application/json",
         Prefer: "return=minimal",
-      },
+      }),
       body: JSON.stringify(payload),
       signal: controller.signal,
     });
