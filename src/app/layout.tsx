@@ -38,6 +38,9 @@ export const metadata: Metadata = {
     description:
       "Panduan & checklist birokrasi interaktif untuk membantu warga Indonesia mengurus dokumen resmi tanpa bolak-balik.",
   },
+  verification: {
+    google: "qutjlk4KQG5MpHOMmePJ50xRx3O0G-jmyYihtMNr-_8",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
