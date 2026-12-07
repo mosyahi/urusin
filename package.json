@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "db:seed:sql": "node --experimental-strip-types scripts/generate-seed.mjs"
   },
   "dependencies": {
     "next": "16.5.0",

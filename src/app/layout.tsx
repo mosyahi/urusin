@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { SiteFooter } from "@/components/SiteFooter";
+import { SiteHeader } from "@/components/SiteHeader";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -14,11 +16,11 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Urusin — Panduan & Checklist Birokrasi Interaktif Indonesia",
-    template: "%s | Urusin",
+    default: "Urusin — Panduan & Checklist Birokrasi Indonesia",
+    template: "%s — Urusin",
   },
   description:
-    "Panduan langkah demi langkah, checklist dokumen interaktif, dan estimasi biaya resmi (PNBP) untuk mengurus KTP, KK, SIM, STNK, Paspor, SKCK, dan BPJS di Indonesia.",
+    "Panduan langkah demi langkah, checklist berkas interaktif, dan estimasi tarif PNBP resmi untuk mengurus e-KTP, KK, SIM, STNK, Paspor, SKCK, dan BPJS di Indonesia.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -27,7 +29,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="id"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="flex min-h-full flex-col bg-[#faf9f5] text-stone-900">
+        <SiteHeader />
+        <div className="flex-1">{children}</div>
+        <SiteFooter />
+      </body>
     </html>
   );
 }

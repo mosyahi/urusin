@@ -1,0 +1,243 @@
+import { cacheLife, cacheTag } from "next/cache";
+import { LIFE_EVENTS } from "@/data/life-events";
+import { REGIONAL_OVERRIDES } from "@/data/regional-overrides";
+import { REGIONS } from "@/data/regions";
+import { SERVICES } from "@/data/services";
+import { supabaseSelect } from "@/lib/supabase-rest";
+import type {
+  BureaucracyService,
+  FeeItem,
+  LifeEventBundle,
+  LifeEventStep,
+  OfficialSource,
+  ProcessStep,
+  RegionCode,
+  RegionInfo,
+  RegionalOverride,
+  RequirementItem,
+  WizardQuestion,
+} from "@/types/bureaucracy";
+
+export const CACHE_TAGS = {
+  catalog: "urusin-catalog",
+  services: "urusin-services",
+  regions: "urusin-regions",
+  overrides: "urusin-overrides",
+  lifeEvents: "urusin-life-events",
+} as const;
+
+interface RegionRow {
+  code: string;
+  name: string;
+  level: RegionInfo["level"];
+  short_label: string;
+  note: string;
+}
+
+interface ServiceRow {
+  slug: string;
+  name: string;
+  short_name: string;
+  category: BureaucracyService["category"];
+  agency: string;
+  summary: string;
+  keywords: string[];
+  estimated_time: string;
+  price_summary: string;
+  is_free_base: boolean;
+  last_verified: string;
+  official_sources: OfficialSource[];
+  questions: WizardQuestion[];
+  requirements: RequirementItem[];
+  steps: ProcessStep[];
+  fees: FeeItem[];
+  field_tips: string[];
+}
+
+interface OverrideRow {
+  service_slug: string;
+  region_code: string;
+  local_portal_name: string | null;
+  local_portal_url: string | null;
+  summary: string;
+  mpp_note: string | null;
+  extra_requirements: RequirementItem[] | null;
+  omit_requirement_ids: string[] | null;
+  extra_steps: ProcessStep[] | null;
+  extra_tips: string[] | null;
+  extra_fee_note: string | null;
+}
+
+interface LifeEventRow {
+  slug: string;
+  title: string;
+  subtitle: string;
+  summary: string;
+  urgency_note: string;
+  estimated_total_time: string;
+  steps: LifeEventStep[];
+}
+
+function mapRegionRow(row: RegionRow): RegionInfo {
+  return {
+    code: row.code,
+    name: row.name,
+    level: row.level,
+    shortLabel: row.short_label,
+    note: row.note,
+  };
+}
+
+function mapServiceRow(row: ServiceRow): BureaucracyService {
+  return {
+    slug: row.slug,
+    name: row.name,
+    shortName: row.short_name,
+    category: row.category,
+    agency: row.agency,
+    summary: row.summary,
+    keywords: row.keywords ?? [],
+    estimatedTime: row.estimated_time,
+    priceSummary: row.price_summary,
+    isFreeBase: row.is_free_base,
+    lastVerified: row.last_verified,
+    officialSources: row.official_sources ?? [],
+    questions: row.questions ?? [],
+    requirements: row.requirements ?? [],
+    steps: row.steps ?? [],
+    fees: row.fees ?? [],
+    fieldTips: row.field_tips ?? [],
+  };
+}
+
+function mapOverrideRow(row: OverrideRow): RegionalOverride {
+  return {
+    serviceSlug: row.service_slug,
+    regionCode: row.region_code,
+    localPortalName: row.local_portal_name ?? undefined,
+    localPortalUrl: row.local_portal_url ?? undefined,
+    summary: row.summary,
+    mppNote: row.mpp_note ?? undefined,
+    extraRequirements: row.extra_requirements?.length
+      ? row.extra_requirements
+      : undefined,
+    omitRequirementIds: row.omit_requirement_ids?.length
+      ? row.omit_requirement_ids
+      : undefined,
+    extraSteps: row.extra_steps?.length ? row.extra_steps : undefined,
+    extraTips: row.extra_tips?.length ? row.extra_tips : undefined,
+    extraFeeNote: row.extra_fee_note ?? undefined,
+  };
+}
+
+function mapLifeEventRow(row: LifeEventRow): LifeEventBundle {
+  return {
+    slug: row.slug,
+    title: row.title,
+    subtitle: row.subtitle,
+    summary: row.summary,
+    urgencyNote: row.urgency_note,
+    estimatedTotalTime: row.estimated_total_time,
+    steps: row.steps ?? [],
+  };
+}
+
+/**
+ * Data Access Layer (Repository) berbasis Next.js 16 `"use cache"`.
+ * - Jika env Supabase aktif: membaca dari PostgREST Supabase, di-cache berjam-jam,
+ *   dan tetap fallback aman ke `src/data` bila Supabase sedang paused/offline.
+ * - Jika env Supabase belum diisi: langsung menyajikan data statis lokal (0 latensi).
+ */
+
+export async function getAllServices(): Promise<BureaucracyService[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(CACHE_TAGS.catalog, CACHE_TAGS.services);
+
+  const rows = await supabaseSelect<ServiceRow>(
+    "services",
+    "select=*&is_published=eq.true&order=sort_order.asc,slug.asc"
+  );
+  if (rows && rows.length > 0) {
+    return rows.map(mapServiceRow);
+  }
+  return SERVICES;
+}
+
+export async function getServiceBySlug(
+  slug: string
+): Promise<BureaucracyService | undefined> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(CACHE_TAGS.catalog, CACHE_TAGS.services, `service:${slug}`);
+
+  const services = await getAllServices();
+  return services.find((service) => service.slug === slug);
+}
+
+export async function getAllRegions(): Promise<RegionInfo[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(CACHE_TAGS.catalog, CACHE_TAGS.regions);
+
+  const rows = await supabaseSelect<RegionRow>(
+    "regions",
+    "select=code,name,level,short_label,note&is_active=eq.true&order=sort_order.asc,name.asc"
+  );
+  if (rows && rows.length > 0) {
+    return rows.map(mapRegionRow);
+  }
+  return REGIONS;
+}
+
+export async function getRegionByCode(code: RegionCode): Promise<RegionInfo> {
+  const regions = await getAllRegions();
+  return regions.find((region) => region.code === code) ?? regions[0];
+}
+
+export async function getOverridesForService(
+  serviceSlug: string
+): Promise<RegionalOverride[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(
+    CACHE_TAGS.catalog,
+    CACHE_TAGS.overrides,
+    `overrides:${serviceSlug}`
+  );
+
+  const rows = await supabaseSelect<OverrideRow>(
+    "service_regional_overrides",
+    `select=*&is_published=eq.true&service_slug=eq.${encodeURIComponent(serviceSlug)}`
+  );
+  if (rows) {
+    return rows.map(mapOverrideRow);
+  }
+  return REGIONAL_OVERRIDES.filter((item) => item.serviceSlug === serviceSlug);
+}
+
+export async function getAllLifeEvents(): Promise<LifeEventBundle[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(CACHE_TAGS.catalog, CACHE_TAGS.lifeEvents);
+
+  const rows = await supabaseSelect<LifeEventRow>(
+    "life_events",
+    "select=*&is_published=eq.true&order=sort_order.asc,slug.asc"
+  );
+  if (rows && rows.length > 0) {
+    return rows.map(mapLifeEventRow);
+  }
+  return LIFE_EVENTS;
+}
+
+export async function getLifeEventBySlug(
+  slug: string
+): Promise<LifeEventBundle | undefined> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(CACHE_TAGS.catalog, CACHE_TAGS.lifeEvents, `life-event:${slug}`);
+
+  const bundles = await getAllLifeEvents();
+  return bundles.find((bundle) => bundle.slug === slug);
+}
