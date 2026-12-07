@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import { getSiteUrl } from "@/lib/site";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -15,12 +16,27 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(getSiteUrl()),
   title: {
     default: "Urusin — Panduan & Checklist Birokrasi Indonesia",
     template: "%s — Urusin",
   },
   description:
-    "Panduan langkah demi langkah, checklist berkas interaktif, dan estimasi tarif PNBP resmi untuk mengurus e-KTP, KK, SIM, STNK, Paspor, SKCK, dan BPJS di Indonesia.",
+    "Panduan langkah demi langkah, checklist berkas interaktif, dan estimasi tarif PNBP resmi untuk mengurus e-KTP, KK, Akta, SIM, STNK, Paspor, SKCK, BPJS, NPWP, dan NIB di Indonesia.",
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    siteName: "Urusin",
+    title: "Urusin — Panduan & Checklist Birokrasi Indonesia",
+    description:
+      "Checklist berkas interaktif, alur online vs datang langsung, aturan per wilayah, dan estimasi tarif PNBP resmi pemerintah.",
+  },
+  twitter: {
+    card: "summary",
+    title: "Urusin — Panduan & Checklist Birokrasi Indonesia",
+    description:
+      "Panduan & checklist birokrasi interaktif untuk membantu warga Indonesia mengurus dokumen resmi tanpa bolak-balik.",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

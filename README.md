@@ -9,7 +9,8 @@ Panduan & checklist birokrasi interaktif untuk membantu masyarakat Indonesia men
 - **Dukungan Wilayah (Base Nasional + Regional Override)**: Standar nasional berlaku default, dan pengguna dapat memilih daerah (**DKI Jakarta**, **Surabaya**, **Bandung**, **Yogyakarta**, **Semarang**, **Medan**, **Denpasar**, dst.) untuk melihat portal lokal & info MPP tanpa duplikasi konten.
 - **Bundling Situasi Hidup (Life Events)**: Urutan urus lintas dokumen (*Dompet Hilang*, *Baru Menikah*, *Baru Punya Anak*, *Baru Mulai Kerja*).
 - **Alur Online & Offline + Estimasi Biaya Resmi (PNBP)**: Pemisahan jelas kanal daring resmi vs datang langsung + kalkulator sederhana.
-- **Laporan Pembaruan Lapangan**: Form ringan bagi warga untuk melaporkan perubahan aturan/tarif daerah masuk ke antrean moderasi Supabase.
+- **Laporan Pembaruan Lapangan & Panel Moderasi**: Form ringan bagi warga untuk melaporkan perubahan aturan/tarif daerah masuk ke antrean Supabase, lengkap dengan panel internal `/admin/laporan` (dilindungi `ADMIN_TOKEN`).
+- **SEO Siap Indeks**: `sitemap.xml`, `robots.txt`, dan OpenGraph metadata otomatis mengikuti seluruh layanan dan bundling yang terbit.
 
 ## Arsitektur Irit (Vercel + Supabase)
 
