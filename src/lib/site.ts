@@ -9,5 +9,5 @@ export function getSiteUrl(): string {
     return `https://${vercelProd.replace(/^https?:\/\//, "").replace(/\/+$/, "")}`;
   }
 
-  return "https://urusin.vercel.app";
+  return "https://urusin-wni.vercel.app";
 }

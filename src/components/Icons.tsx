@@ -2,6 +2,24 @@ import type { SVGProps } from "react";
 
 type IconProps = SVGProps<SVGSVGElement>;
 
+export function UrusinLogo(props: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 64 64"
+      fill="none"
+      aria-hidden="true"
+      {...props}
+    >
+      <path
+        d="M10 5H21V37C21 43.0751 25.9249 48 32 48C38.0751 48 43 43.0751 43 37V16.5H54V37C54 49.1503 44.1503 59 32 59C19.8497 59 10 49.1503 10 37V5Z"
+        fill="#B42318"
+      />
+      <path d="M43 16.5H54L43 20.8V16.5Z" fill="#7A1610" />
+      <path d="M41 5L54 16.5H41V5Z" fill="#E3A58C" />
+    </svg>
+  );
+}
+
 export function SearchIcon(props: IconProps) {
   return (
     <svg

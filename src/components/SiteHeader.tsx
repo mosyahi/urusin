@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { UrusinLogo } from "@/components/Icons";
 import { RegionPicker } from "@/components/RegionPicker";
 import { getAllRegions } from "@/lib/repository";
 
@@ -13,12 +14,7 @@ export async function SiteHeader() {
             href="/"
             className="inline-flex items-center gap-2 font-semibold tracking-tight text-stone-900"
           >
-            <span
-              aria-hidden="true"
-              className="inline-flex h-6 w-6 items-center justify-center rounded bg-[#b42318] text-xs font-bold text-white"
-            >
-              U
-            </span>
+            <UrusinLogo className="h-7 w-7 shrink-0" />
             <span className="text-base">Urusin</span>
           </Link>
 

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { GitHubIcon } from "@/components/Icons";
+import { GitHubIcon, UrusinLogo } from "@/components/Icons";
 
 export function SiteFooter() {
   return (
@@ -8,12 +8,7 @@ export function SiteFooter() {
         <div className="grid gap-8 sm:grid-cols-3">
           <div className="space-y-2.5 sm:col-span-2">
             <div className="flex items-center gap-2 font-semibold text-stone-900">
-              <span
-                aria-hidden="true"
-                className="inline-flex h-5 w-5 items-center justify-center rounded bg-[#b42318] text-[11px] font-bold text-white"
-              >
-                U
-              </span>
+              <UrusinLogo className="h-6 w-6 shrink-0" />
               <span>Urusin</span>
             </div>
             <p className="max-w-xl text-sm leading-relaxed text-stone-600">
