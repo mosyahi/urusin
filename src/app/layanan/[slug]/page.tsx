@@ -30,9 +30,24 @@ export async function generateMetadata({
   if (!service) {
     return { title: "Layanan tidak ditemukan" };
   }
+  const title = `Cara Urus ${service.shortName} — Syarat, Alur & Biaya Resmi`;
+  const description = `${service.summary} Checklist berkas interaktif dan estimasi biaya resmi (${service.priceSummary}).`;
   return {
-    title: `Cara Urus ${service.shortName} — Syarat, Alur & Biaya Resmi`,
-    description: `${service.summary} Checklist berkas interaktif dan estimasi biaya resmi (${service.priceSummary}).`,
+    title,
+    description,
+    openGraph: {
+      title: `${title} — Urusin`,
+      description,
+      url: `/layanan/${service.slug}`,
+      images: [
+        {
+          url: "/og-image.png",
+          width: 1200,
+          height: 630,
+          alt: `Panduan ${service.name} — Urusin`,
+        },
+      ],
+    },
   };
 }
 

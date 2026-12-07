@@ -30,9 +30,23 @@ export async function generateMetadata({
   if (!bundle) {
     return { title: "Panduan situasi tidak ditemukan" };
   }
+  const title = `Panduan ${bundle.title} — Urutan Urus Dokumen`;
   return {
-    title: `Panduan ${bundle.title} — Urutan Urus Dokumen`,
+    title,
     description: bundle.summary,
+    openGraph: {
+      title: `${title} — Urusin`,
+      description: bundle.summary,
+      url: `/situasi/${bundle.slug}`,
+      images: [
+        {
+          url: "/og-image.png",
+          width: 1200,
+          height: 630,
+          alt: `Panduan ${bundle.title} — Urusin`,
+        },
+      ],
+    },
   };
 }
 
