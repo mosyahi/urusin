@@ -159,7 +159,7 @@ function detectRegion(
     .sort((a, b) => b.name.length - a.name.length);
   for (const reg of sorted) {
     const label = normalize(reg.shortLabel.replace(/^kec\.\s*/i, ""));
-    if (label.length >= 4 && normQuery.includes(label)) {
+    if (label.length >= 4 && hasWholePhrase(normQuery, label)) {
       return reg.code;
     }
   }
