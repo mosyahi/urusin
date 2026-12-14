@@ -400,4 +400,226 @@ export const REGIONAL_OVERRIDES: RegionalOverride[] = [
     mppNote:
       "Tersedia layanan terpadu di Mal Pelayanan Publik (MPP) Kota Makassar (Jl. Slamet Riyadi).",
   },
+
+  // ================= DKI JAKARTA (JAKPUS / KEMAYORAN) =================
+  {
+    serviceSlug: "stnk-pajak",
+    regionCode: "kota-jakarta-pusat",
+    summary:
+      "Kendaraan berpelat B wilayah Jakarta Pusat untuk pajak 5 tahunan, STNK hilang, dan balik nama dilayani di Samsat Jakarta Utara–Pusat (Jl. Gunung Sahari Raya).",
+    mppNote:
+      "Untuk pengesahan tahunan juga tersedia Gerai Samsat di pusat perbelanjaan wilayah Jakarta Pusat & aplikasi SIGNAL.",
+  },
+  {
+    serviceSlug: "ktp-elektronik",
+    regionCode: "kec-kemayoran-jakpus",
+    summary:
+      "Warga Kecamatan Kemayoran dapat memilih titik cetak atau perekaman di loket PTSP Kecamatan Kemayoran maupun 8 Kelurahan di bawahnya via Alpukat Betawi.",
+  },
+
+  // ================= JAWA BARAT (DEPOK, BOGOR, KAB BEKASI) =================
+  {
+    serviceSlug: "ktp-elektronik",
+    regionCode: "kota-depok",
+    localPortalName: "Disdukcapil Kota Depok (Silondo Bermula)",
+    localPortalUrl: "https://disdukcapil.depok.go.id/",
+    summary:
+      "Warga Kota Depok dapat mengajukan layanan adminduk (e-KTP, KK, KIA, Akta, SKPWNI) secara daring lewat Silondo Bermula atau di MPP Balai Kota Depok.",
+    mppNote:
+      "Mal Pelayanan Publik (MPP) Kota Depok berlokasi di Gedung Dibaleka II, Balai Kota Depok (Jl. Margonda Raya).",
+  },
+  {
+    serviceSlug: "surat-pindah-skpwni",
+    regionCode: "kota-depok",
+    localPortalName: "Disdukcapil Kota Depok (Silondo Bermula)",
+    localPortalUrl: "https://disdukcapil.depok.go.id/",
+    summary:
+      "Pengajuan surat pindah keluar maupun lapor datang SKPWNI warga Kota Depok dapat diproses daring lewat Silondo Bermula tanpa perlu antre pagi di loket.",
+  },
+  {
+    serviceSlug: "ktp-elektronik",
+    regionCode: "kec-beji-depok",
+    summary:
+      "Warga Kecamatan Beji (Beji, Beji Timur, Kemiri Muka, Kukusan, Pondok Cina, Tanah Baru) dapat melakukan perekaman biometrik di loket Kecamatan Beji sebelum pencetakan.",
+  },
+  {
+    serviceSlug: "ktp-elektronik",
+    regionCode: "kota-bogor",
+    localPortalName: "Disdukcapil Kota Bogor (SiKancil Berlari)",
+    localPortalUrl: "https://disdukcapil.kotabogor.go.id/",
+    summary:
+      "Pengurusan KTP-el, KK, dan Akta warga Kota Bogor tersedia lewat portal Disdukcapil Kota Bogor serta gerai MPP Graha Tiyasa.",
+    mppNote:
+      "Mal Pelayanan Publik (MPP) Graha Tiyasa Kota Bogor berlokasi di Lippo Plaza Keboen Raya.",
+  },
+  {
+    serviceSlug: "ktp-elektronik",
+    regionCode: "kab-bekasi",
+    localPortalName: "Disdukcapil Kabupaten Bekasi",
+    localPortalUrl: "https://disdukcapil.bekasikab.go.id/",
+    summary:
+      "Warga Kabupaten Bekasi dapat mengakses layanan adminduk daring melalui portal Disdukcapil Kab. Bekasi, layanan keliling Botram, dan MPP Lotte Grosir Cikarang.",
+  },
+
+  // ================= BANTEN (KOTA TANGERANG) =================
+  {
+    serviceSlug: "ktp-elektronik",
+    regionCode: "kota-tangerang",
+    localPortalName: "Sobat Dukcapil — Kota Tangerang",
+    localPortalUrl: "https://disdukcapil.tangerangkota.go.id/",
+    summary:
+      "Warga Kota Tangerang mengajukan cetak ulang e-KTP, KK, dan KIA melalui aplikasi Tangerang LIVE / Sobat Dukcapil serta gerai MPP Puspem Kota Tangerang.",
+    mppNote:
+      "Mal Pelayanan Publik (MPP) Kota Tangerang berada di Gedung Pusat Pemerintahan Kota Tangerang.",
+  },
+
+  // ================= JAWA TENGAH (SOLO) & JAWA TIMUR (MALANG) =================
+  {
+    serviceSlug: "ktp-elektronik",
+    regionCode: "kota-surakarta",
+    localPortalName: "Dispendukcapil Kota Surakarta (Solo)",
+    localPortalUrl: "https://dispendukcapil.surakarta.go.id/",
+    summary:
+      "Warga Kota Surakarta (Solo) dapat mengurus KTP-el, KK, KIA, dan SKPWNI lewat layanan daring Dukcapil Dalam Genggaman serta MPP Jenderal Sudirman.",
+    mppNote:
+      "Mal Pelayanan Publik (MPP) Jenderal Sudirman Kota Surakarta berlokasi di Jl. Jenderal Sudirman No. 5.",
+  },
+  {
+    serviceSlug: "ktp-elektronik",
+    regionCode: "kota-malang",
+    localPortalName: "Dispendukcapil Kota Malang",
+    localPortalUrl: "https://dispendukcapil.malangkota.go.id/",
+    summary:
+      "Warga Kota Malang dapat mengurus KTP-el dan adminduk melalui portal Dispendukcapil Kota Malang atau gerai MPP Merdeka.",
+    mppNote:
+      "Mal Pelayanan Publik (MPP) Merdeka Kota Malang berlokasi di Jl. Merdeka Timur (area Alun-Alun Malang).",
+  },
+
+  // ================= SUMATERA (PALEMBANG, PEKANBARU, PADANG, BANDAR LAMPUNG) =================
+  {
+    serviceSlug: "stnk-pajak",
+    regionCode: "prov-sumatera-selatan",
+    localPortalName: "Bapenda Provinsi Sumatera Selatan",
+    localPortalUrl: "https://bapenda.sumselprov.go.id/",
+    summary:
+      "Wajib pajak kendaraan Sumatera Selatan dapat mengecek info PKB, e-Dempo, dan program pemutihan daerah melalui Bapenda Sumsel selain SIGNAL.",
+  },
+  {
+    serviceSlug: "ktp-elektronik",
+    regionCode: "kota-palembang",
+    localPortalName: "Disdukcapil Kota Palembang",
+    localPortalUrl: "https://disdukcapil.palembang.go.id/",
+    summary:
+      "Warga Kota Palembang dapat mengajukan layanan kependudukan melalui portal Disdukcapil Palembang, UPTD Kecamatan, serta MPP Jakabaring.",
+    mppNote:
+      "Mal Pelayanan Publik (MPP) Kota Palembang berlokasi di kawasan Jakabaring (Jl. Gubernur H. A. Bastari).",
+  },
+  {
+    serviceSlug: "stnk-pajak",
+    regionCode: "prov-riau",
+    localPortalName: "Bapenda Provinsi Riau",
+    localPortalUrl: "https://bapenda.riau.go.id/",
+    summary:
+      "Wajib pajak kendaraan wilayah Riau dapat memantau tarif PKB & informasi Samsat setempat di portal Bapenda Riau selain aplikasi SIGNAL.",
+  },
+  {
+    serviceSlug: "ktp-elektronik",
+    regionCode: "kota-pekanbaru",
+    localPortalName: "Disdukcapil Kota Pekanbaru (Sipenduduk)",
+    localPortalUrl: "https://disdukcapil.pekanbaru.go.id/",
+    summary:
+      "Warga Kota Pekanbaru dapat mengurus e-KTP, KK, dan SKPWNI lewat portal Sipenduduk Disdukcapil atau langsung di MPP Pekanbaru.",
+    mppNote:
+      "Mal Pelayanan Publik (MPP) Kota Pekanbaru berlokasi di Jl. Jenderal Sudirman No. 464.",
+  },
+  {
+    serviceSlug: "stnk-pajak",
+    regionCode: "prov-sumatera-barat",
+    localPortalName: "Bapenda Provinsi Sumatera Barat",
+    localPortalUrl: "https://bapenda.sumbarprov.go.id/",
+    summary:
+      "Wajib pajak kendaraan Sumatera Barat dapat mengakses informasi Samsat & PKB di Bapenda Sumbar selain aplikasi SIGNAL nasional.",
+  },
+  {
+    serviceSlug: "ktp-elektronik",
+    regionCode: "kota-padang",
+    localPortalName: "Disdukcapil Kota Padang (Sirancak)",
+    localPortalUrl: "https://disdukcapil.padang.go.id/",
+    summary:
+      "Warga Kota Padang dapat mengajukan pencetakan e-KTP dan dokumen kependudukan lewat Sirancak Disdukcapil serta MPP Plaza Andalas.",
+    mppNote:
+      "Mal Pelayanan Publik (MPP) Kota Padang berlokasi di Lantai 4 Plaza Andalas.",
+  },
+  {
+    serviceSlug: "ktp-elektronik",
+    regionCode: "kota-bandar-lampung",
+    localPortalName: "Disdukcapil Kota Bandar Lampung",
+    localPortalUrl: "https://disdukcapil.bandarlampungkota.go.id/",
+    summary:
+      "Warga Kota Bandar Lampung dapat mengurus KTP-el, KK, dan Akta melalui Disdukcapil Kota Bandar Lampung maupun Gedung Pelayanan Satu Atap Pemkot.",
+  },
+
+  // ================= NTB, KALIMANTAN, SULAWESI UTARA, PAPUA =================
+  {
+    serviceSlug: "ktp-elektronik",
+    regionCode: "kota-mataram",
+    localPortalName: "Portal Resmi Pemkot Mataram",
+    localPortalUrl: "https://mataramkota.go.id/",
+    summary:
+      "Warga Kota Mataram mengurus KTP-el & layanan adminduk melalui Disdukcapil Kota Mataram atau Mal Pelayanan Publik (MPP) Mataram Mall.",
+  },
+  {
+    serviceSlug: "stnk-pajak",
+    regionCode: "prov-kalimantan-selatan",
+    localPortalName: "Bapenda Provinsi Kalimantan Selatan",
+    localPortalUrl: "https://bapenda.kalselprov.go.id/",
+    summary:
+      "Wajib pajak kendaraan Kalimantan Selatan dapat cek informasi PKB & jadwal Samsat Keliling melalui portal Bapenda Kalsel selain SIGNAL.",
+  },
+  {
+    serviceSlug: "ktp-elektronik",
+    regionCode: "kota-banjarmasin",
+    localPortalName: "Disdukcapil Kota Banjarmasin",
+    localPortalUrl: "https://disdukcapil.banjarmasinkota.go.id/",
+    summary:
+      "Warga Kota Banjarmasin mengajukan permohonan KTP-el & adminduk lewat portal Disdukcapil Kota Banjarmasin serta MPP Mitra Plaza.",
+    mppNote:
+      "Mal Pelayanan Publik (MPP) Kota Banjarmasin berlokasi di Mitra Plaza, Jl. Pangeran Antasari.",
+  },
+  {
+    serviceSlug: "stnk-pajak",
+    regionCode: "prov-kalimantan-barat",
+    localPortalName: "Bapenda Provinsi Kalimantan Barat",
+    localPortalUrl: "https://bapenda.kalbarprov.go.id/",
+    summary:
+      "Wajib pajak kendaraan Kalimantan Barat dapat memantau informasi Samsat & PKB di Bapenda Kalbar selain aplikasi SIGNAL nasional.",
+  },
+  {
+    serviceSlug: "ktp-elektronik",
+    regionCode: "kota-pontianak",
+    localPortalName: "Disdukcapil Kota Pontianak",
+    localPortalUrl: "https://disdukcapil.pontianak.go.id/",
+    summary:
+      "Warga Kota Pontianak mengurus KTP-el, KK, dan Akta secara daring lewat layanan Disdukcapil Pontianak serta MPP Kapuas Indah.",
+    mppNote:
+      "Mal Pelayanan Publik (MPP) Kota Pontianak berada di Gedung Kapuas Indah, Jl. Kapten Marsan.",
+  },
+  {
+    serviceSlug: "ktp-elektronik",
+    regionCode: "kota-manado",
+    localPortalName: "Portal Resmi Pemkot Manado",
+    localPortalUrl: "https://manadokota.go.id/",
+    summary:
+      "Warga Kota Manado dapat mengurus KTP-el dan dokumen kependudukan melalui Disdukcapil Kota Manado, loket Kecamatan, atau MPP Kota Manado.",
+  },
+  {
+    serviceSlug: "ktp-elektronik",
+    regionCode: "kota-jayapura",
+    localPortalName: "Portal Resmi Pemkot Jayapura",
+    localPortalUrl: "https://jayapurakota.go.id/",
+    summary:
+      "Warga Kota Jayapura dapat mengurus KTP-el, KK, dan Akta di Disdukcapil Kota Jayapura serta Mal Pelayanan Publik (MPP) Terminal Tipe A Entrop.",
+    mppNote:
+      "Mal Pelayanan Publik (MPP) Kota Jayapura berlokasi di Terminal Tipe A Entrop, Jayapura Selatan.",
+  },
 ];

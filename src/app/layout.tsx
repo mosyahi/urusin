@@ -32,17 +32,22 @@ export const metadata: Metadata = {
     template: "%s — Urusin",
   },
   description:
-    "Panduan langkah demi langkah, checklist berkas interaktif, aturan per wilayah, dan estimasi tarif PNBP resmi untuk mengurus e-KTP, KK, Akta, SIM, STNK, Paspor, SKCK, BPJS, Nikah KUA, NPWP, SHM, dan NIB di Indonesia.",
+    "Panduan langkah demi langkah, checklist berkas interaktif, aturan 54 wilayah Indonesia, dan estimasi tarif PNBP resmi untuk 24 layanan: e-KTP, KK, SKPWNI, KIA, Akta, SIM, STNK, Balik Nama Kendaraan, Paspor, SKCK, BPJS, JHT, Kartu Kuning, Nikah, SPT Coretax, NIB, Sertifikat Halal, Apostille, dan SHM.",
   keywords: [
     "Urusin",
     "aplikasi urusin",
+    "Udin AI",
     "panduan birokrasi Indonesia",
     "checklist dokumen resmi",
     "syarat e-KTP hilang",
+    "surat pindah SKPWNI",
+    "biaya balik nama motor bekas BBNKB II",
     "biaya perpanjang SIM",
     "tarif paspor terbaru",
     "cara urus SKCK online",
-    "pajak STNK SIGNAL",
+    "lapor SPT tahunan Coretax",
+    "sertifikat halal gratis SEHATI",
+    "legalisasi Apostille AHU",
     "tarif PNBP resmi",
     "cara menjadi WNI",
   ],
@@ -114,6 +119,14 @@ const SITE_JSON_LD = {
       inLanguage: "id-ID",
       description:
         "Panduan & checklist birokrasi interaktif untuk membantu warga Indonesia mengurus dokumen resmi dengan jelas dan transparan.",
+      potentialAction: {
+        "@type": "SearchAction",
+        target: {
+          "@type": "EntryPoint",
+          urlTemplate: `${siteUrl}/?q={search_term_string}`,
+        },
+        "query-input": "required name=search_term_string",
+      },
     },
     {
       "@type": "Organization",

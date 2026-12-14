@@ -116,3 +116,44 @@ export function useUrlHashPreset(): Record<string, string> | undefined {
     return Object.keys(preset).length > 0 ? preset : undefined;
   }, [hash]);
 }
+
+const QUERY_CHANGE_EVENT = "urusin:query-change";
+
+function subscribeSearch(callback: () => void) {
+  window.addEventListener("popstate", callback);
+  window.addEventListener(QUERY_CHANGE_EVENT, callback);
+  return () => {
+    window.removeEventListener("popstate", callback);
+    window.removeEventListener(QUERY_CHANGE_EVENT, callback);
+  };
+}
+
+export function useUrlSearchQuery(): string {
+  const search = useSyncExternalStore(
+    subscribeSearch,
+    () => (typeof window !== "undefined" ? window.location.search : ""),
+    () => ""
+  );
+
+  return useMemo(() => {
+    if (!search) return "";
+    const params = new URLSearchParams(search);
+    return params.get("q") ?? "";
+  }, [search]);
+}
+
+export function setUrlSearchQuery(nextQuery: string): void {
+  if (typeof window === "undefined") return;
+  const url = new URL(window.location.href);
+  const trimmed = nextQuery.trim();
+  if (trimmed) {
+    url.searchParams.set("q", trimmed);
+  } else {
+    url.searchParams.delete("q");
+  }
+  const nextHref = `${url.pathname}${url.search}${url.hash}`;
+  if (nextHref !== `${window.location.pathname}${window.location.search}${window.location.hash}`) {
+    window.history.replaceState(null, "", nextHref);
+    window.dispatchEvent(new Event(QUERY_CHANGE_EVENT));
+  }
+}

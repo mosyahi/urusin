@@ -51,6 +51,12 @@ export async function generateMetadata({
         },
       ],
     },
+    twitter: {
+      card: "summary_large_image",
+      title: `${title} — Urusin`,
+      description: bundle.summary,
+      images: ["/og-image.png"],
+    },
   };
 }
 

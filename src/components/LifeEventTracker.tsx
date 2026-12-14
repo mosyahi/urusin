@@ -32,6 +32,25 @@ export function LifeEventTracker({
   );
   const checkedCounts = useChecklistCounts(stepSlugs);
 
+  const startedStepsCount = useMemo(
+    () =>
+      bundle.steps.filter((s) => (checkedCounts[s.serviceSlug] ?? 0) > 0)
+        .length,
+    [bundle.steps, checkedCounts]
+  );
+
+  const freeStepsCount = useMemo(
+    () =>
+      bundle.steps.filter((s) => linkedServices[s.serviceSlug]?.isFreeBase)
+        .length,
+    [bundle.steps, linkedServices]
+  );
+
+  const progressPct =
+    bundle.steps.length > 0
+      ? Math.round((startedStepsCount / bundle.steps.length) * 100)
+      : 0;
+
   return (
     <div>
       <header className="border-b border-[#e5e3dc] pb-6">
@@ -44,9 +63,44 @@ export function LifeEventTracker({
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-stone-600 sm:text-base">
           {bundle.summary}
         </p>
-        <p className="mt-3 text-xs text-stone-500">
-          Perkiraan total waktu: <strong>{bundle.estimatedTotalTime}</strong>
-        </p>
+
+        <dl className="mt-5 grid gap-3 sm:grid-cols-3">
+          <div className="rounded-md border border-[#e5e3dc] bg-white px-3.5 py-2.5">
+            <dt className="text-xs text-stone-500">Estimasi Total Waktu</dt>
+            <dd className="mt-0.5 text-sm font-medium text-stone-900">
+              {bundle.estimatedTotalTime}
+            </dd>
+          </div>
+          <div className="rounded-md border border-[#e5e3dc] bg-white px-3.5 py-2.5">
+            <dt className="text-xs text-stone-500">Biaya Dasar Tahap</dt>
+            <dd className="mt-0.5 text-sm font-medium text-stone-900">
+              {freeStepsCount === bundle.steps.length
+                ? "Semua tahap Gratis (Rp0)"
+                : `${freeStepsCount} gratis · ${
+                    bundle.steps.length - freeStepsCount
+                  } ber-PNBP`}
+            </dd>
+          </div>
+          <div className="rounded-md border border-[#e5e3dc] bg-white px-3.5 py-2.5">
+            <dt className="text-xs text-stone-500">Progres Persiapan Anda</dt>
+            <dd className="mt-0.5 font-mono text-sm font-medium tabular-nums text-stone-900">
+              {startedStepsCount}/{bundle.steps.length} tahap mulai disiapkan
+            </dd>
+          </div>
+        </dl>
+
+        {startedStepsCount > 0 && (
+          <div className="mt-4">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#f0eee8]">
+              <div
+                className={`h-full transition-all duration-200 ${
+                  progressPct === 100 ? "bg-[#15803d]" : "bg-[#b42318]"
+                }`}
+                style={{ width: `${progressPct}%` }}
+              />
+            </div>
+          </div>
+        )}
       </header>
 
       {/* Catatan Urgen */}
