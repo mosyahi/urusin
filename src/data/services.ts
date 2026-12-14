@@ -2389,4 +2389,1428 @@ export const SERVICES: BureaucracyService[] = [
       "Untuk WNI yang pernah kehilangan kewarganegaraan RI dan ingin kembali menjadi WNI (Pasal 32 UU 12/2006), tersedia jalur khusus 'Memperoleh Kembali Kewarganegaraan RI' di kewarganegaraan.ahu.go.id.",
     ],
   },
+
+  {
+    slug: "surat-pindah-skpwni",
+    name: "Surat Pindah Domisili (SKPWNI)",
+    shortName: "Surat Pindah (SKPWNI)",
+    category: "kependudukan",
+    agency: "Disdukcapil / Kemendagri",
+    summary:
+      "Pindah alamat antar-kota/kabupaten atau antar-provinsi dengan SKPWNI resmi Disdukcapil — tanpa surat pengantar RT/RW.",
+    keywords: [
+      "skpwni",
+      "surat pindah",
+      "pindah domisili",
+      "pindah alamat",
+      "pindah kk",
+      "pindah ktp",
+      "merantau",
+      "cabut berkas",
+      "dukcapil",
+    ],
+    estimatedTime: "1–3 hari kerja",
+    priceSummary: "Gratis (Rp0)",
+    isFreeBase: true,
+    lastVerified: "Desember 2026",
+    officialSources: [
+      {
+        label: "Perpres 96/2018 & Permendagri 108/2019 (Dukcapil Kemendagri)",
+        url: "https://dukcapil.kemendagri.go.id/",
+      },
+    ],
+    questions: [
+      {
+        id: "cakupan",
+        label: "Pindah domisili dilakukan dalam cakupan wilayah apa?",
+        defaultValue: "antar_kota",
+        options: [
+          {
+            value: "antar_kota",
+            label: "Antar-Kota / Kabupaten / Provinsi",
+            hint: "Wajib menerbitkan SKPWNI terlebih dahulu",
+          },
+          {
+            value: "dalam_kota",
+            label: "Masih dalam 1 Kota / Kabupaten yang sama",
+            hint: "Tidak butuh SKPWNI, cukup ubah alamat KK & e-KTP",
+          },
+        ],
+      },
+      {
+        id: "anggota",
+        label: "Siapa saja yang ikut pindah?",
+        defaultValue: "sebagian",
+        options: [
+          { value: "sebagian", label: "Sebagian Anggota (Pindah Sendiri / Numpang KK)" },
+          { value: "semua", label: "Seluruh Anggota dalam 1 Kartu Keluarga" },
+        ],
+      },
+    ],
+    requirements: [
+      {
+        id: "skpwni-kk",
+        title: "Kartu Keluarga (KK) asal",
+        detail:
+          "Cukup fotokopi atau PDF HVS A4 ber-QR Code. Sesuai Perpres 96/2018, tidak lagi memerlukan surat pengantar RT/RW maupun Kelurahan.",
+        kind: "asli",
+        sourceServiceSlug: "kartu-keluarga",
+      },
+      {
+        id: "skpwni-ktp",
+        title: "e-KTP pemohon yang pindah",
+        detail:
+          "e-KTP lama tetap dibawa hingga tiba di daerah tujuan untuk ditukar dengan e-KTP beralamat baru.",
+        kind: "asli",
+        sourceServiceSlug: "ktp-elektronik",
+      },
+      {
+        id: "skpwni-f103",
+        title: "Formulir F-1.03 (Pendaftaran Perpindahan Penduduk)",
+        detail:
+          "Disediakan gratis di loket Disdukcapil atau diisi online melalui aplikasi Dukcapil daerah asal.",
+        kind: "lainnya",
+      },
+      {
+        id: "skpwni-kk-tujuan",
+        title: "Fotokopi KK tujuan & surat pernyataan tidak keberatan pemilik rumah/KK",
+        detail:
+          "Diperlukan jika Anda akan menumpang ke KK saudara/pasangan atau menyewa rumah di alamat tujuan.",
+        kind: "fotokopi",
+        optional: true,
+        when: { anggota: "sebagian" },
+      },
+      {
+        id: "skpwni-buku-nikah",
+        title: "Buku Nikah / Akta Perkawinan (bila pindah mengikuti pasangan)",
+        detail: "Opsional untuk memudahkan penggabungan KK di daerah tujuan.",
+        kind: "fotokopi",
+        optional: true,
+      },
+    ],
+    steps: [
+      {
+        id: "skpwni-step-dalam",
+        title: "Langsung ajukan pembaruan KK & e-KTP tanpa SKPWNI",
+        description:
+          "Untuk perpindahan dalam satu kota/kabupaten yang sama (termasuk antar-kecamatan), Anda tidak perlu mengurus SKPWNI. Cukup ajukan perubahan alamat KK di Disdukcapil setempat.",
+        channel: "online",
+        linkLabel: "Portal Dukcapil Kemendagri",
+        linkUrl: "https://dukcapil.kemendagri.go.id/",
+        when: { cakupan: "dalam_kota" },
+      },
+      {
+        id: "skpwni-step-terbit",
+        title: "Ajukan penerbitan SKPWNI (bisa online atau di daerah tujuan)",
+        description:
+          "Ajukan SKPWNI melalui portal online Disdukcapil daerah asal. Jika Anda sudah terlanjur merantau di kota tujuan, Disdukcapil daerah tujuan kini wajib membantu memfasilitasi permintaan SKPWNI secara daring ke Dukcapil asal tanpa Anda harus pulang kampung.",
+        channel: "online",
+        linkLabel: "Portal Dukcapil Kemendagri",
+        linkUrl: "https://dukcapil.kemendagri.go.id/",
+        when: { cakupan: "antar_kota" },
+        tip: "SKPWNI terbit dalam bentuk PDF bertanda tangan elektronik (TTE/QR Code) dan berlaku selama 100 hari sejak tanggal diterbitkan.",
+      },
+      {
+        id: "skpwni-step-datang",
+        title: "Lapor datang di Disdukcapil kota/kabupaten tujuan",
+        description:
+          "Serahkan file PDF SKPWNI dan e-KTP lama ke Disdukcapil / MPP kota tujuan untuk menerbitkan Kartu Keluarga baru dan mencetak ulang e-KTP beralamat baru.",
+        channel: "offline",
+        when: { cakupan: "antar_kota" },
+        tip: "Setelah KK & e-KTP alamat baru terbit, jangan lupa ubah faskes BPJS Kesehatan di Mobile JKN.",
+      },
+    ],
+    fees: [
+      {
+        id: "skpwni-pnbp",
+        label: "Biaya penerbitan SKPWNI & KK/e-KTP alamat baru",
+        amount: 0,
+        note: "Sesuai Pasal 79A UU No. 24 Tahun 2013, pengurusan perpindahan penduduk 100% GRATIS.",
+        isOfficialPnbp: true,
+      },
+    ],
+    fieldTips: [
+      "Sudah terlanjur merantau jauh? Anda TIDAK wajib pulang ke kampung halaman hanya untuk mengurus surat pindah — minta bantuan loket Disdukcapil domisili sekarang untuk korespondensi SKPWNI antar-Dukcapil.",
+      "Jika hanya sebagian anggota KK yang pindah, Disdukcapil daerah asal akan otomatis menerbitkan KK baru untuk anggota keluarga yang tertinggal di alamat lama.",
+    ],
+  },
+
+  {
+    slug: "kartu-identitas-anak-kia",
+    name: "Kartu Identitas Anak (KIA)",
+    shortName: "KIA (KTP Anak)",
+    category: "kependudukan",
+    agency: "Disdukcapil / Kemendagri",
+    summary:
+      "Identitas resmi anak usia 0–17 tahun kurang 1 hari untuk urusan sekolah, perjalanan, tabungan anak, hingga layanan kesehatan.",
+    keywords: [
+      "kia",
+      "ktp anak",
+      "kartu identitas anak",
+      "identitas anak",
+      "dukcapil",
+      "anak sekolah",
+    ],
+    estimatedTime: "1–3 hari kerja",
+    priceSummary: "Gratis (Rp0)",
+    isFreeBase: true,
+    lastVerified: "Desember 2026",
+    officialSources: [
+      {
+        label: "Permendagri No. 2 Tahun 2016 tentang Kartu Identitas Anak",
+        url: "https://dukcapil.kemendagri.go.id/",
+      },
+    ],
+    questions: [
+      {
+        id: "usia",
+        label: "Berapa usia anak saat ini?",
+        defaultValue: "balita",
+        options: [
+          { value: "balita", label: "0 – 5 Tahun (Tanpa Foto)" },
+          { value: "sekolah", label: "5 – 17 Tahun kurang 1 hari (Dengan Foto)" },
+          { value: "hilang_rusak", label: "Cetak Ulang (Hilang / Rusak)" },
+        ],
+      },
+    ],
+    requirements: [
+      {
+        id: "kia-akta",
+        title: "Kutipan Akta Kelahiran anak",
+        detail: "Fotokopi atau scan PDF Akta Kelahiran yang mencantumkan NIK anak.",
+        kind: "fotokopi",
+        sourceServiceSlug: "akta-kelahiran",
+      },
+      {
+        id: "kia-kk",
+        title: "Kartu Keluarga (KK) orang tua / wali",
+        detail: "Pastikan nama dan NIK anak sudah tercantum pada KK terbaru.",
+        kind: "fotokopi",
+        sourceServiceSlug: "kartu-keluarga",
+      },
+      {
+        id: "kia-ktp-ortu",
+        title: "e-KTP asli kedua orang tua / wali",
+        detail: "Asli untuk verifikasi loket atau scan bila mengajukan secara daring.",
+        kind: "asli",
+      },
+      {
+        id: "kia-foto",
+        title: "Pas foto anak berwarna ukuran 2×3 cm (2 lembar / file JPG)",
+        detail:
+          "Wajib untuk anak usia 5 tahun ke atas. Latar merah untuk tahun lahir ganjil atau biru untuk tahun lahir genap.",
+        kind: "lainnya",
+        when: { usia: ["sekolah", "hilang_rusak"] },
+      },
+      {
+        id: "kia-surat-hilang",
+        title: "Surat Keterangan Kehilangan dari Kepolisian (khusus jika KIA hilang)",
+        detail: "Diperlukan bila mengganti KIA hilang; jika rusak cukup bawa fisik KIA lama.",
+        kind: "asli",
+        optional: true,
+        when: { usia: "hilang_rusak" },
+      },
+    ],
+    steps: [
+      {
+        id: "kia-step-ajukan",
+        title: "Ajukan lewat portal online Disdukcapil atau loket Kelurahan/MPP",
+        description:
+          "Unggah scan Akta Kelahiran, KK, e-KTP orang tua, serta pas foto anak (jika usia ≥ 5 tahun) melalui aplikasi Dukcapil daerah. Untuk bayi baru lahir, KIA biasanya langsung sepaket dengan Akta Kelahiran & KK baru.",
+        channel: "online",
+        linkLabel: "Portal Dukcapil Kemendagri",
+        linkUrl: "https://dukcapil.kemendagri.go.id/",
+      },
+      {
+        id: "kia-step-ambil",
+        title: "Ambil kartu fisik KIA di loket atau lewat pengiriman daerah",
+        description:
+          "Setelah status pengajuan selesai dicetak, orang tua dapat mengambil fisik KIA di kantor Kecamatan, Kelurahan, atau Mal Pelayanan Publik (MPP) setempat.",
+        channel: "offline",
+        tip: "KIA usia 0–5 tahun tidak memakai foto dan otomatis perlu diperbarui ketika anak memasuki usia 5 tahun.",
+      },
+    ],
+    fees: [
+      {
+        id: "kia-pnbp",
+        label: "Biaya penerbitan & cetak kartu KIA",
+        amount: 0,
+        note: "100% GRATIS di seluruh Disdukcapil Indonesia.",
+        isOfficialPnbp: true,
+      },
+    ],
+    fieldTips: [
+      "Jika baru mengurus Akta Kelahiran bayi, langsung minta paket 3-in-1 (KK + Akta Kelahiran + KIA) agar tidak perlu mengajukan ulang.",
+      "Banyak daerah bekerja sama dengan tempat wisata, toko buku, atau fasilitas umum yang memberikan diskon khusus bagi pemegang KIA.",
+    ],
+  },
+
+  {
+    slug: "akta-kematian",
+    name: "Akta Kematian",
+    shortName: "Akta Kematian",
+    category: "kependudukan",
+    agency: "Disdukcapil / Kemendagri",
+    summary:
+      "Pencatatan resmi kematian untuk pembaruan KK, pengurusan waris, penutupan rekening bank, dan klaim santunan BPJS/asuransi.",
+    keywords: [
+      "akta kematian",
+      "surat kematian",
+      "meninggal",
+      "duka",
+      "ahli waris",
+      "dukcapil",
+      "klaim kematian",
+    ],
+    estimatedTime: "1–3 hari kerja",
+    priceSummary: "Gratis (Rp0)",
+    isFreeBase: true,
+    lastVerified: "Desember 2026",
+    officialSources: [
+      {
+        label: "Perpres No. 96 Tahun 2018 & Permendagri 108/2019 (Dukcapil)",
+        url: "https://dukcapil.kemendagri.go.id/",
+      },
+    ],
+    questions: [
+      {
+        id: "kondisi",
+        label: "Apa keperluan pengurusan Akta Kematian?",
+        defaultValue: "baru",
+        options: [
+          { value: "baru", label: "Pencatatan Baru" },
+          { value: "hilang_rusak", label: "Cetak Ulang (Hilang / Rusak)" },
+        ],
+      },
+    ],
+    requirements: [
+      {
+        id: "mati-skk",
+        title: "Surat Keterangan Kematian dari Dokter / RS atau Kepala Desa / Lurah",
+        detail:
+          "Jika meninggal di RS, gunakan surat keterangan dokter/RS. Jika meninggal di rumah, gunakan surat keterangan kematian dari Kelurahan/Desa.",
+        kind: "asli",
+        when: { kondisi: "baru" },
+      },
+      {
+        id: "mati-kk-ktp",
+        title: "Kartu Keluarga (KK) & e-KTP almarhum/almarhumah",
+        detail:
+          "Dibutuhkan untuk menghapus NIK dari KK lama sekaligus menerbitkan KK baru bagi anggota keluarga yang ditinggalkan.",
+        kind: "asli",
+      },
+      {
+        id: "mati-pelapor",
+        title: "e-KTP pelapor (anak, pasangan, ahli waris, atau ketua RT)",
+        detail: "Sertakan juga fotokopi e-KTP 2 orang saksi apabila diminta pada formulir F-2.01.",
+        kind: "fotokopi",
+      },
+      {
+        id: "mati-f201",
+        title: "Formulir Pelaporan Pencatatan Sipil (F-2.01)",
+        detail: "Tersedia gratis di loket Disdukcapil atau diisi online di portal daerah.",
+        kind: "lainnya",
+      },
+    ],
+    steps: [
+      {
+        id: "mati-step-ajukan",
+        title: "Ajukan pelaporan kematian online atau ke loket Disdukcapil",
+        description:
+          "Unggah surat keterangan kematian, KK, dan e-KTP pelapor lewat portal Dukcapil domisili atau bawa ke loket Kelurahan/Disdukcapil. Pelaporan idealnya dilakukan maksimal 30 hari sejak tanggal kematian.",
+        channel: "online",
+        linkLabel: "Portal Dukcapil Kemendagri",
+        linkUrl: "https://dukcapil.kemendagri.go.id/",
+        tip: "Minta sekaligus penerbitan KK baru (dan e-KTP pasangan dengan status Cerai Mati) dalam satu pengajuan.",
+      },
+      {
+        id: "mati-step-terbit",
+        title: "Terima PDF Kutipan Akta Kematian ber-QR Code (TTE)",
+        description:
+          "Kutipan Akta Kematian dikirim melalui email dalam bentuk PDF bertanda tangan elektronik. Cetak mandiri di kertas HVS putih A4 80 gram dan dokumen sudah sah tanpa perlu legalisir basah.",
+        channel: "online",
+      },
+    ],
+    fees: [
+      {
+        id: "mati-pnbp",
+        label: "Biaya penerbitan Kutipan Akta Kematian & update KK",
+        amount: 0,
+        note: "100% GRATIS di seluruh Disdukcapil Indonesia.",
+        isOfficialPnbp: true,
+      },
+    ],
+    fieldTips: [
+      "Akta Kematian resmi Disdukcapil (bukan sekadar surat keterangan RT/Kelurahan) wajib dimiliki untuk klaim JKM/JHT BPJS Ketenagakerjaan, tutup BPJS Kesehatan agar iuran tidak terus berjalan, serta balik nama sertifikat waris.",
+      "Jika almarhum meninggal sudah bertahun-tahun lalu dan datanya belum tercatat di database SIAK, tetap bisa diurus selama ada bukti kematian atau penetapan pengadilan.",
+    ],
+  },
+
+  {
+    slug: "akta-perkawinan-perceraian",
+    name: "Akta Perkawinan & Perceraian (Sipil)",
+    shortName: "Akta Kawin & Cerai",
+    category: "pernikahan",
+    agency: "Disdukcapil / Kemendagri",
+    summary:
+      "Pencatatan sipil Akta Perkawinan bagi penganut Non-Islam (Kristen, Katolik, Hindu, Buddha, Konghucu) serta Akta Perceraian.",
+    keywords: [
+      "akta perkawinan",
+      "akta perceraian",
+      "nikah sipil",
+      "catatan sipil",
+      "non islam",
+      "cerai",
+      "pengadilan negeri",
+      "dukcapil",
+    ],
+    estimatedTime: "1–7 hari kerja",
+    priceSummary: "Gratis (Rp0)",
+    isFreeBase: true,
+    lastVerified: "Desember 2026",
+    officialSources: [
+      {
+        label: "Perpres No. 96 Tahun 2018 (Pencatatan Perkawinan & Perceraian)",
+        url: "https://dukcapil.kemendagri.go.id/",
+      },
+    ],
+    questions: [
+      {
+        id: "jenis",
+        label: "Dokumen pencatatan sipil apa yang ingin diurus?",
+        defaultValue: "perkawinan",
+        options: [
+          {
+            value: "perkawinan",
+            label: "Akta Perkawinan (Non-Islam)",
+            hint: "Setelah pemberkatan / upacara agama sah",
+          },
+          {
+            value: "perceraian",
+            label: "Akta Perceraian (Putusan Pengadilan Negeri)",
+            hint: "Dilaporkan maks. 60 hari setelah putusan inkrah",
+          },
+        ],
+      },
+    ],
+    requirements: [
+      {
+        id: "sipil-surat-agama",
+        title: "Surat keterangan telah terjadinya perkawinan dari pemuka agama / penghayat",
+        detail:
+          "Misalnya surat pemberkatan gereja, vihara, pura, klenteng, atau pemuka penghayat kepercayaan.",
+        kind: "asli",
+        when: { jenis: "perkawinan" },
+      },
+      {
+        id: "sipil-foto-gandeng",
+        title: "Pas foto berdampingan suami & istri ukuran 4×6 cm (3 lembar)",
+        detail: "Latar belakang umumnya merah atau biru sesuai ketentuan Disdukcapil setempat.",
+        kind: "lainnya",
+        when: { jenis: "perkawinan" },
+      },
+      {
+        id: "sipil-ktp-kk",
+        title: "e-KTP dan Kartu Keluarga (KK) asli kedua pihak",
+        detail: "Sertakan fotokopi Akta Kelahiran masing-masing dan e-KTP 2 orang saksi.",
+        kind: "asli",
+      },
+      {
+        id: "sipil-putusan-cerai",
+        title: "Salinan Putusan Pengadilan Negeri yang telah berkekuatan hukum tetap (inkrah)",
+        detail:
+          "Catatan: Untuk perkawinan Islam, Akta Cerai diterbitkan langsung oleh Pengadilan Agama, bukan Disdukcapil.",
+        kind: "asli",
+        when: { jenis: "perceraian" },
+      },
+      {
+        id: "sipil-akta-kawin-lama",
+        title: "Kutipan Akta Perkawinan asli",
+        detail: "Diserahkan ke petugas Disdukcapil saat melaporkan pencatatan perceraian.",
+        kind: "asli",
+        when: { jenis: "perceraian" },
+      },
+      {
+        id: "sipil-f201",
+        title: "Formulir Pelaporan Pencatatan Sipil (F-2.01)",
+        detail: "Diisi secara daring di portal Disdukcapil daerah atau langsung di loket.",
+        kind: "lainnya",
+      },
+    ],
+    steps: [
+      {
+        id: "sipil-step-daftar",
+        title: "Ajukan pencatatan ke Disdukcapil paling lambat 60 hari",
+        description:
+          "Daftarkan berkas melalui portal online Disdukcapil daerah atau datang langsung ke loket Pencatatan Sipil / MPP. Pelaporan wajib dilakukan maksimal 60 hari sejak tanggal pemberkatan agama atau sejak putusan pengadilan inkrah.",
+        channel: "online",
+        linkLabel: "Portal Dukcapil Kemendagri",
+        linkUrl: "https://dukcapil.kemendagri.go.id/",
+      },
+      {
+        id: "sipil-step-terbit",
+        title: "Verifikasi berkas & terbitkan Akta + KK/e-KTP baru sekaligus",
+        description:
+          "Petugas memverifikasi keaslian dokumen dan menerbitkan Kutipan Akta Perkawinan / Akta Perceraian. Sekaligus ajukan pembaruan KK dan perubahan status pada e-KTP agar tidak perlu datang dua kali.",
+        channel: "offline",
+        tip: "Untuk perkawinan di luar negeri, pelaporan pencatatan dilakukan maksimal 30 hari setelah WNI kembali ke Indonesia.",
+      },
+    ],
+    fees: [
+      {
+        id: "sipil-pnbp",
+        label: "Biaya pencatatan Akta Perkawinan / Perceraian di Disdukcapil",
+        amount: 0,
+        note: "Pencatatan sipil di Disdukcapil GRATIS (Rp0). Biaya perkara di Pengadilan Negeri diatur terpisah oleh Mahkamah Agung.",
+        isOfficialPnbp: true,
+      },
+    ],
+    fieldTips: [
+      "Untuk pasangan beragama Islam, pencatatan nikah dilakukan di KUA (terbit Buku Nikah) dan pencatatan cerai di Pengadilan Agama (terbit Akta Cerai). Setelah itu bawa ke Disdukcapil hanya untuk update KK & e-KTP.",
+      "Pastikan ejaan nama pada surat pemberkatan agama sama persis dengan Akta Kelahiran dan e-KTP sebelum diajukan.",
+    ],
+  },
+
+  {
+    slug: "balik-nama-kendaraan",
+    name: "Balik Nama & Mutasi Kendaraan (BBNKB II)",
+    shortName: "Balik Nama Motor/Mobil",
+    category: "kendaraan",
+    agency: "Samsat (Polri, Bapenda & Jasa Raharja)",
+    summary:
+      "Ubah nama pemilik STNK & BPKB saat beli motor/mobil bekas. Pokok BBNKB II kini Rp0 per UU HKPD 1/2022, cukup bayar PNBP Polri & PKB.",
+    keywords: [
+      "balik nama",
+      "bbnkb",
+      "bbnkb 2",
+      "mutasi kendaraan",
+      "cabut berkas",
+      "motor bekas",
+      "mobil bekas",
+      "bpkb",
+      "stnk",
+      "samsat",
+    ],
+    estimatedTime: "1 hari (STNK) + 7–14 hari kerja (BPKB baru)",
+    priceSummary: "BBNKB II Rp0 + PNBP Rp385rb–Rp675rb",
+    isFreeBase: false,
+    lastVerified: "Desember 2026",
+    officialSources: [
+      {
+        label: "UU No. 1 Tahun 2022 (HKPD) — Penghapusan BBNKB II & PP 76/2020 (PNBP Polri)",
+        url: "https://samsatdigital.id/",
+      },
+    ],
+    questions: [
+      {
+        id: "jenis",
+        label: "Jenis kendaraan bekas yang akan dibalik nama?",
+        defaultValue: "motor",
+        options: [
+          { value: "motor", label: "Sepeda Motor (Roda 2 / 3)" },
+          { value: "mobil", label: "Mobil (Roda 4 atau lebih)" },
+        ],
+      },
+      {
+        id: "wilayah",
+        label: "Apakah alamat pemilik baru masih satu wilayah Samsat dengan pemilik lama?",
+        defaultValue: "satu_samsat",
+        options: [
+          {
+            value: "satu_samsat",
+            label: "Satu Wilayah Samsat (Balik Nama Saja)",
+            hint: "Tidak perlu cabut berkas antar-daerah",
+          },
+          {
+            value: "mutasi",
+            label: "Beda Kota / Provinsi (Mutasi + Balik Nama)",
+            hint: "Cabut berkas di Samsat asal lalu daftar di Samsat tujuan",
+          },
+        ],
+      },
+    ],
+    requirements: [
+      {
+        id: "bbn-ktp",
+        title: "e-KTP asli pemilik baru (pembeli)",
+        detail:
+          "Harus sesuai wilayah Samsat tujuan. Tidak perlu KTP pemilik lama untuk balik nama.",
+        kind: "asli",
+        sourceServiceSlug: "ktp-elektronik",
+      },
+      {
+        id: "bbn-stnk-bpkb",
+        title: "STNK asli & BPKB asli kendaraan",
+        detail: "Bawa fotokopi masing-masing 2 rangkap untuk berkas Samsat dan Satlantas BPKB.",
+        kind: "asli",
+      },
+      {
+        id: "bbn-kwitansi",
+        title: "Kwitansi jual beli bermeterai Rp10.000",
+        detail:
+          "Ditandatangani penjual dan pembeli di atas meterai Rp10.000, mencantumkan nomor polisi, nomor rangka, nomor mesin, dan nominal transaksi.",
+        kind: "materai",
+      },
+      {
+        id: "bbn-cek-fisik",
+        title: "Unit kendaraan untuk cek fisik (gesek nomor rangka & nomor mesin)",
+        detail:
+          "Wajib membawa kendaraan fisik ke area cek fisik Samsat Induk agar hasil gesek dilegalisasi petugas.",
+        kind: "lainnya",
+      },
+      {
+        id: "bbn-berkas-mutasi",
+        title: "Surat Keterangan Fiskal & berkas arsip mutasi dari Samsat asal",
+        detail:
+          "Diperoleh setelah proses cabut berkas selesai di Samsat/Polda asal sebelum didaftarkan di Samsat tujuan.",
+        kind: "asli",
+        when: { wilayah: "mutasi" },
+      },
+    ],
+    steps: [
+      {
+        id: "bbn-step-cek-fisik",
+        title: "Lakukan cek fisik kendaraan di Samsat Induk",
+        description:
+          "Bawa motor/mobil ke loket cek fisik Samsat Induk. Untuk mutasi beda daerah, cek fisik dan cabut berkas dilakukan terlebih dahulu di Samsat asal (atau cek fisik bantuan di Samsat tujuan bila kendaraan sudah berada di kota tujuan).",
+        channel: "offline",
+        tip: "Cek fisik kendaraan di Samsat resmi TIDAK dipungut biaya PNBP.",
+      },
+      {
+        id: "bbn-step-mutasi-keluar",
+        title: "Cabut berkas (mutasi keluar) di Samsat & Bagian BPKB asal",
+        description:
+          "Ajukan formulir mutasi keluar di Samsat asal, lunasi tunggakan PKB jika ada, dan ambil Surat Keterangan Fiskal serta berkas arsip BPKB untuk dibawa ke Samsat tujuan.",
+        channel: "offline",
+        when: { wilayah: "mutasi" },
+      },
+      {
+        id: "bbn-step-bayar",
+        title: "Daftar balik nama & bayar PNBP STNK, TNKB, SWDKLLJ, dan PKB",
+        description:
+          "Serahkan berkas di loket BBN II Samsat tujuan. Sesuai Pasal 12 ayat (1) UU HKPD No. 1/2022 yang berlaku nasional sejak Januari 2025, pokok pajak BBNKB II (penyerahan kedua/bekas) adalah Rp0. Anda cukup membayar PKB + Opsen tahun berjalan, SWDKLLJ, serta PNBP penerbitan STNK dan pelat nomor (jika ganti nopol).",
+        channel: "offline",
+      },
+      {
+        id: "bbn-step-bpkb",
+        title: "Urus balik nama BPKB di bagian BPKB Polres / Ditlantas Polda",
+        description:
+          "Setelah STNK atas nama Anda terbit, bawa salinan STNK baru, BPKB lama, kwitansi jual beli, hasil cek fisik, dan e-KTP ke kantor pelayanan BPKB (Polres/Polda) untuk pembayaran PNBP BPKB dan pengambilan BPKB atas nama baru.",
+        channel: "offline",
+        tip: "Selalu minta resi resmi pembayaran PNBP lewat loket bank (BRI/BPD) agar transparan dan terhindar dari calo.",
+      },
+    ],
+    fees: [
+      {
+        id: "bbn-pajak-bbnkb2",
+        label: "Pokok Pajak BBNKB II (Kendaraan Bekas — UU HKPD No. 1/2022)",
+        amount: 0,
+        note: "Berlaku nasional sejak 5 Januari 2025: BBNKB hanya dikenakan pada kendaraan baru (penyerahan pertama).",
+        isOfficialPnbp: true,
+      },
+      {
+        id: "bbn-motor-stnk",
+        label: "PNBP Penerbitan STNK Baru — Roda 2/3 (PP 76/2020)",
+        amount: 100000,
+        isOfficialPnbp: true,
+        when: { jenis: "motor" },
+      },
+      {
+        id: "bbn-motor-bpkb",
+        label: "PNBP Balik Nama / Ganti Kepemilikan BPKB — Roda 2/3 (PP 76/2020)",
+        amount: 225000,
+        isOfficialPnbp: true,
+        when: { jenis: "motor" },
+      },
+      {
+        id: "bbn-motor-tnkb",
+        label: "PNBP Penerbitan TNKB / Pelat Nomor — Roda 2/3 (jika ganti nopol / mutasi)",
+        amount: 60000,
+        isOfficialPnbp: true,
+        toggleable: true,
+        defaultSelected: true,
+        when: { jenis: "motor" },
+      },
+      {
+        id: "bbn-motor-mutasi",
+        label: "PNBP Surat Mutasi Kendaraan ke Luar Daerah — Roda 2/3",
+        amount: 150000,
+        isOfficialPnbp: true,
+        when: { jenis: "motor", wilayah: "mutasi" },
+      },
+      {
+        id: "bbn-motor-swdkllj",
+        label: "SWDKLLJ Jasa Raharja — Motor (50–250 cc)",
+        amount: 35000,
+        isOfficialPnbp: true,
+        when: { jenis: "motor" },
+      },
+      {
+        id: "bbn-mobil-stnk",
+        label: "PNBP Penerbitan STNK Baru — Roda 4+ (PP 76/2020)",
+        amount: 200000,
+        isOfficialPnbp: true,
+        when: { jenis: "mobil" },
+      },
+      {
+        id: "bbn-mobil-bpkb",
+        label: "PNBP Balik Nama / Ganti Kepemilikan BPKB — Roda 4+ (PP 76/2020)",
+        amount: 375000,
+        isOfficialPnbp: true,
+        when: { jenis: "mobil" },
+      },
+      {
+        id: "bbn-mobil-tnkb",
+        label: "PNBP Penerbitan TNKB / Pelat Nomor — Roda 4+ (jika ganti nopol / mutasi)",
+        amount: 100000,
+        isOfficialPnbp: true,
+        toggleable: true,
+        defaultSelected: true,
+        when: { jenis: "mobil" },
+      },
+      {
+        id: "bbn-mobil-mutasi",
+        label: "PNBP Surat Mutasi Kendaraan ke Luar Daerah — Roda 4+",
+        amount: 250000,
+        isOfficialPnbp: true,
+        when: { jenis: "mobil", wilayah: "mutasi" },
+      },
+      {
+        id: "bbn-mobil-swdkllj",
+        label: "SWDKLLJ Jasa Raharja — Mobil Penumpang",
+        amount: 143000,
+        isOfficialPnbp: true,
+        when: { jenis: "mobil" },
+      },
+      {
+        id: "bbn-materai",
+        label: "Meterai kwitansi jual beli (estimasi)",
+        amount: 10000,
+        note: "Di luar PKB & Opsen PKB tahunan yang nominalnya bergantung pada NJKB kendaraan Anda.",
+        isOfficialPnbp: false,
+        toggleable: true,
+        defaultSelected: true,
+      },
+    ],
+    fieldTips: [
+      "Pokok BBNKB II memang Rp0, tapi Anda tetap membayar PKB tahunan (+ Opsen PKB daerah) bila pajak kendaraan sudah jatuh tempo atau terblokir.",
+      "Sebelum melunasi pembelian kendaraan bekas, selalu cek status tilang ETLE & pajak aktif di aplikasi SIGNAL / e-Samsat daerah agar tidak menanggung tunggakan tersembunyi.",
+    ],
+  },
+
+  {
+    slug: "kartu-kuning-ak1",
+    name: "Kartu Kuning / Pencari Kerja (AK1)",
+    shortName: "Kartu Kuning (AK1)",
+    category: "ketenagakerjaan",
+    agency: "Disnaker Kab/Kota & Kemnaker RI",
+    summary:
+      "Kartu tanda pencari kerja resmi (AK1) yang sering diminta saat melamar kerja di instansi daerah, BUMN, pabrik, dan CPNS tertentu.",
+    keywords: [
+      "kartu kuning",
+      "ak1",
+      "ak-1",
+      "pencari kerja",
+      "disnaker",
+      "siapkerja",
+      "karirhub",
+      "melamar kerja",
+      "kemnaker",
+    ],
+    estimatedTime: "15 menit – 1 hari kerja",
+    priceSummary: "Gratis (Rp0)",
+    isFreeBase: true,
+    lastVerified: "Desember 2026",
+    officialSources: [
+      {
+        label: "Portal SIAPkerja Kementerian Ketenagakerjaan RI",
+        url: "https://siapkerja.kemnaker.go.id/",
+      },
+      {
+        label: "Karirhub Kemnaker (Layanan Pencari Kerja)",
+        url: "https://karirhub.kemnaker.go.id/",
+      },
+    ],
+    questions: [
+      {
+        id: "kondisi",
+        label: "Keperluan pengurusan Kartu Kuning (AK1) Anda?",
+        defaultValue: "baru",
+        options: [
+          { value: "baru", label: "Pembuatan Baru" },
+          { value: "lapor", label: "Perpanjang / Lapor Status (Tiap 6 Bulan)" },
+        ],
+      },
+    ],
+    requirements: [
+      {
+        id: "ak1-ktp",
+        title: "e-KTP asli sesuai domisili (atau surat keterangan domisili)",
+        detail: "Nomor NIK digunakan untuk membuat akun SIAPkerja Kemnaker.",
+        kind: "asli",
+        sourceServiceSlug: "ktp-elektronik",
+      },
+      {
+        id: "ak1-ijazah",
+        title: "Ijazah pendidikan terakhir (asli / fotokopi legalisir)",
+        detail: "Siapkan file PDF/JPG untuk unggah online di SIAPkerja dan bawa asli saat ambil fisik.",
+        kind: "fotokopi",
+      },
+      {
+        id: "ak1-foto",
+        title: "Pas foto berwarna terbaru 3×4 cm (2 lembar & file JPG)",
+        detail: "Berpakaian rapi, latar belakang merah atau biru.",
+        kind: "lainnya",
+      },
+      {
+        id: "ak1-sertifikat",
+        title: "Sertifikat kompetensi / pengalaman kerja (opsional)",
+        detail: "Tambahkan jika ingin dicantumkan pada profil keterampilan di kartu AK1.",
+        kind: "fotokopi",
+        optional: true,
+      },
+      {
+        id: "ak1-kartu-lama",
+        title: "Kartu AK1 sebelumnya (khusus lapor 6 bulanan / perpanjangan)",
+        detail: "Masa berlaku AK1 adalah 2 tahun dengan kewajiban lapor setiap 6 bulan jika belum bekerja.",
+        kind: "asli",
+        when: { kondisi: "lapor" },
+      },
+    ],
+    steps: [
+      {
+        id: "ak1-step-siapkerja",
+        title: "Daftar & lengkapi profil di portal SIAPkerja Kemnaker",
+        description:
+          "Buat akun memakai NIK di siapkerja.kemnaker.go.id, lengkapi riwayat pendidikan, keterampilan, dan unggah pas foto serta ijazah pada layanan Karirhub / pengajuan AK1.",
+        channel: "online",
+        linkLabel: "Buka Portal SIAPkerja Kemnaker",
+        linkUrl: "https://siapkerja.kemnaker.go.id/",
+        tip: "Beberapa kota/kabupaten juga sudah menerbitkan e-AK1 ber-QR Code sehingga langsung bisa dicetak mandiri.",
+      },
+      {
+        id: "ak1-step-disnaker",
+        title: "Cetak & legalisasi fisik AK1 di Disnaker / MPP (jika diminta perusahaan)",
+        description:
+          "Jika instansi/pabrik meminta Kartu Kuning fisik berstempel basah, datang ke loket Disnaker kabupaten/kota atau Mal Pelayanan Publik (MPP) sambil membawa kode daftar SIAPkerja dan berkas asli.",
+        channel: "offline",
+        tip: "Sekalian minta petugas memfotokopi & melegalisir 3–5 lembar kartu AK1 (gratis) supaya siap dipakai melamar ke beberapa lowongan sekaligus.",
+      },
+    ],
+    fees: [
+      {
+        id: "ak1-pnbp",
+        label: "Biaya pembuatan, pencetakan, dan legalisir Kartu Kuning (AK1)",
+        amount: 0,
+        note: "100% GRATIS di seluruh Disnaker dan portal SIAPkerja Kemnaker.",
+        isOfficialPnbp: true,
+      },
+    ],
+    fieldTips: [
+      "Kartu AK1 berlaku selama 2 tahun, tetapi pemegang wajib melapor setiap 6 bulan sekali apabila belum mendapatkan pekerjaan (dan lapor kembali jika sudah diterima bekerja).",
+      "Beberapa perusahaan swasta modern tidak lagi meminta AK1 — pastikan dulu di daftar syarat lowongan sebelum datang ke Disnaker.",
+    ],
+  },
+
+  {
+    slug: "lapor-spt-tahunan",
+    name: "Lapor SPT Tahunan Pajak (Coretax DJP)",
+    shortName: "Lapor SPT Tahunan",
+    category: "pajak",
+    agency: "Direktorat Jenderal Pajak (Kemenkeu)",
+    summary:
+      "Pelaporan SPT Tahunan PPh Orang Pribadi secara daring lewat Coretax DJP — wajib sebelum 31 Maret tiap tahun agar bebas denda Rp100.000.",
+    keywords: [
+      "spt",
+      "lapor spt",
+      "spt tahunan",
+      "coretax",
+      "pajak tahunan",
+      "1721 a1",
+      "1721 a2",
+      "djp",
+      "efiling",
+      "umkm",
+    ],
+    estimatedTime: "10–25 menit online",
+    priceSummary: "Gratis (Rp0) — Denda telat Rp100rb",
+    isFreeBase: true,
+    lastVerified: "Desember 2026",
+    officialSources: [
+      {
+        label: "Portal Coretax DJP (Pelaporan SPT Tahunan Online)",
+        url: "https://coretaxdjp.pajak.go.id/",
+      },
+      {
+        label: "Direktorat Jenderal Pajak RI (Panduan SPT & PP 55/2022)",
+        url: "https://pajak.go.id/",
+      },
+    ],
+    questions: [
+      {
+        id: "profesi",
+        label: "Sumber penghasilan utama Anda sepanjang tahun pajak?",
+        defaultValue: "karyawan",
+        options: [
+          {
+            value: "karyawan",
+            label: "Karyawan Swasta / PNS / TNI / Polri",
+            hint: "Memiliki Bukti Potong 1721-A1 / 1721-A2",
+          },
+          {
+            value: "umkm",
+            label: "Usaha UMKM / Pedagang / Freelancer",
+            hint: "Omzet ≤ Rp4,8 M/tahun (PP 55/2022)",
+          },
+          {
+            value: "nihil",
+            label: "Belum Bekerja / Penghasilan di Bawah PTKP",
+            hint: "Tetap wajib lapor SPT Nihil selama status NPWP Aktif",
+          },
+        ],
+      },
+    ],
+    requirements: [
+      {
+        id: "spt-akun",
+        title: "Akun Coretax DJP aktif (NIK 16 digit) & Passphrase / Kode Otorisasi DJP",
+        detail:
+          "Pastikan NIK sudah aktif sebagai NPWP dan Anda sudah membuat Kode Otorisasi DJP (pengganti EFIN) untuk menandatangani SPT secara elektronik.",
+        kind: "digital",
+        sourceServiceSlug: "npwp-coretax",
+      },
+      {
+        id: "spt-bupot",
+        title: "Bukti Potong Pajak 1721-A1 (swasta) atau 1721-A2 (ASN/TNI/Polri)",
+        detail:
+          "Minta ke HRD/Bendahara kantor. Di Coretax, data bukti potong biasanya sudah otomatis terisi (prepopulated) — cukup cocokan angkanya.",
+        kind: "digital",
+        when: { profesi: "karyawan" },
+      },
+      {
+        id: "spt-rekap-omzet",
+        title: "Rekap peredaran bruto (omzet) bulanan selama 1 tahun pajak",
+        detail:
+          "Sesuai UU HPP & PP 55/2022, UMKM Orang Pribadi dengan omzet sampai Rp500 juta/tahun tidak dikenai PPh Final 0,5%, namun tetap wajib melaporkan rekap omzet di SPT.",
+        kind: "digital",
+        when: { profesi: "umkm" },
+      },
+      {
+        id: "spt-harta-utang",
+        title: "Daftar ringkas harta & utang per 31 Desember",
+        detail:
+          "Misalnya saldo tabungan, kendaraan, rumah/tanah, investasi, dan sisa cicilan KPR/kendaraan. Daftar ini hanya pelaporan posisi kekayaan, tidak memicu pajak baru.",
+        kind: "lainnya",
+      },
+      {
+        id: "spt-kk",
+        title: "Data susunan anggota keluarga pada Kartu Keluarga (untuk PTKP)",
+        detail: "Menentukan status tanggungan (TK/0, K/0, K/1, dst.).",
+        kind: "digital",
+        optional: true,
+      },
+    ],
+    steps: [
+      {
+        id: "spt-step-login",
+        title: "Masuk ke Coretax DJP dengan NIK 16 digit",
+        description:
+          "Buka coretaxdjp.pajak.go.id, login menggunakan NIK, lalu masuk ke menu Surat Pemberitahuan (SPT) → Buat Konsep SPT → pilih PPh Orang Pribadi Tahunan.",
+        channel: "online",
+        linkLabel: "Buka Coretax DJP",
+        linkUrl: "https://coretaxdjp.pajak.go.id/",
+      },
+      {
+        id: "spt-step-isi",
+        title: "Periksa data prepopulated, isi daftar harta/utang & tanggungan",
+        description:
+          "Di Coretax, formulir SPT Orang Pribadi kini terpadu (tidak lagi terpisah 1770 SS / 1770 S). Jawab pertanyaan panduan, verifikasi bukti potong pajak yang sudah masuk otomatis, lalu perbarui daftar harta & utang per 31 Desember.",
+        channel: "online",
+        tip: "Jika Anda bekerja di 2 perusahaan dalam satu tahun pajak yang sama, cek status perhitungan karena berpotensi menimbulkan Kurang Bayar akibat penggabungan penghasilan.",
+      },
+      {
+        id: "spt-step-kirim",
+        title: "Bayar jika Kurang Bayar (opsional) lalu kirim & simpan BPE",
+        description:
+          "Jika status Nihil, langsung masukkan Passphrase / Kode Otorisasi DJP untuk mengirim SPT. Simpan Bukti Penerimaan Elektronik (BPE) yang dikirim ke email Anda.",
+        channel: "online",
+      },
+    ],
+    fees: [
+      {
+        id: "spt-pnbp",
+        label: "Biaya pelaporan SPT Tahunan di Coretax DJP",
+        amount: 0,
+        note: "Pelaporan GRATIS. Keterlambatan lapor lewat 31 Maret dikenai sanksi administrasi Rp100.000 (Pasal 7 UU KUP).",
+        isOfficialPnbp: true,
+      },
+    ],
+    fieldTips: [
+      "Jangan menunggu pekan terakhir Maret karena trafik server DJP biasanya sangat padat. Lapor di Januari–Februari segera setelah menerima Bukti Potong 1721-A1/A2.",
+      "Jika Anda sudah lama tidak berpenghasilan (mis. ibu rumah tangga, pensiunan, atau kuliah lagi), ajukan status Wajib Pajak Non-Aktif (NE) di Coretax agar tidak wajib lapor SPT setiap tahun.",
+    ],
+  },
+
+  {
+    slug: "sertifikat-halal-sehati",
+    name: "Sertifikat Halal UMK (SEHATI) & PIRT",
+    shortName: "Sertifikat Halal (SEHATI)",
+    category: "usaha",
+    agency: "BPJPH (Badan Penyelenggara Jaminan Produk Halal)",
+    summary:
+      "Sertifikasi halal resmi BPJPH lewat jalur Gratis SEHATI (Self Declare) untuk pelaku UMK makanan/minuman, maupun jalur reguler.",
+    keywords: [
+      "halal",
+      "sertifikat halal",
+      "sehati",
+      "sihalal",
+      "bpjph",
+      "self declare",
+      "pirt",
+      "spp-irt",
+      "umkm",
+      "kuliner",
+    ],
+    estimatedTime: "12–21 hari kerja",
+    priceSummary: "Gratis Rp0 (SEHATI UMK) / Reguler Rp300rb+",
+    isFreeBase: true,
+    lastVerified: "Desember 2026",
+    officialSources: [
+      {
+        label: "PTSP SIHALAL — BPJPH RI",
+        url: "https://ptsp.halal.go.id/",
+      },
+      {
+        label: "Portal Resmi BPJPH (Program SEHATI)",
+        url: "https://bpjph.halal.go.id/",
+      },
+    ],
+    questions: [
+      {
+        id: "jalur",
+        label: "Jalur sertifikasi halal mana yang sesuai dengan produk usaha Anda?",
+        defaultValue: "self_declare",
+        options: [
+          {
+            value: "self_declare",
+            label: "Gratis SEHATI (Self Declare UMK)",
+            hint: "Produk sederhana, tidak berisiko, bukan daging sembelihan",
+          },
+          {
+            value: "reguler",
+            label: "Jalur Reguler (Pemeriksaan LPH)",
+            hint: "Usaha menengah/besar, atau produk mengandung daging/bahan kompleks",
+          },
+        ],
+      },
+    ],
+    requirements: [
+      {
+        id: "halal-nib",
+        title: "Nomor Induk Berusaha (NIB) aktif dengan KBLI yang sesuai",
+        detail:
+          "Wajib dimiliki sebelum mendaftar di SIHALAL. Bisa dibuat gratis 10 menit lewat OSS RBA.",
+        kind: "digital",
+        sourceServiceSlug: "nib-oss",
+      },
+      {
+        id: "halal-ktp",
+        title: "e-KTP pemilik usaha & penyelia halal",
+        detail: "Untuk UMK Self Declare, pemilik usaha boleh merangkap sebagai penyelia halal.",
+        kind: "digital",
+      },
+      {
+        id: "halal-bahan",
+        title: "Daftar lengkap nama produk, merek/kemasan, dan seluruh bahan baku",
+        detail:
+          "Pastikan seluruh bahan pabrikan yang dipakai (kecap, tepung, margarin, minyak, bumbu) sudah memiliki sertifikat halal.",
+        kind: "digital",
+      },
+      {
+        id: "halal-proses",
+        title: "Alur proses produksi singkat & foto produk/dapur produksi",
+        detail:
+          "Untuk jalur SEHATI, akan diverifikasi langsung oleh Pendamping Proses Produk Halal (P3H) terdaftar.",
+        kind: "digital",
+      },
+      {
+        id: "halal-pirt",
+        title: "SPP-IRT / Izin Edar BPOM (opsional, disarankan untuk pangan kemasan)",
+        detail:
+          "Untuk pangan olahan industri rumah tangga kering/tahan simpan > 7 hari, ajukan SPP-IRT gratis lewat OSS → menu PB-UMKU.",
+        kind: "digital",
+        optional: true,
+      },
+    ],
+    steps: [
+      {
+        id: "halal-step-akun",
+        title: "Buat akun pelaku usaha di PTSP SIHALAL",
+        description:
+          "Buka ptsp.halal.go.id, login/daftar menggunakan akun yang terhubung dengan NIB OSS Anda, lalu pilih menu Pengajuan Sertifikasi (Self Declare atau Reguler).",
+        channel: "online",
+        linkLabel: "Buka PTSP SIHALAL BPJPH",
+        linkUrl: "https://ptsp.halal.go.id/",
+      },
+      {
+        id: "halal-step-p3h",
+        title: "Pilih Pendamping P3H & masukkan kode fasilitasi SEHATI",
+        description:
+          "Pada jalur Self Declare, pilih Pendamping Proses Produk Halal (P3H) terdekat di kota/kecamatan Anda. P3H akan berkunjung atau memverifikasi bahan & proses produksi Anda secara gratis tanpa biaya pendampingan.",
+        channel: "offline",
+        when: { jalur: "self_declare" },
+        tip: "Pastikan kuota SEHATI periode berjalan masih tersedia di bpjph.halal.go.id sebelum submit.",
+      },
+      {
+        id: "halal-step-lph",
+        title: "Pilih Lembaga Pemeriksa Halal (LPH) & jadwalkan audit",
+        description:
+          "Pada jalur reguler, pilih LPH terdaftar, bayar kode billing pendaftaran + biaya pemeriksaan LPH, lalu jalani audit lapangan hingga sidang fatwa.",
+        channel: "offline",
+        when: { jalur: "reguler" },
+      },
+      {
+        id: "halal-step-unduh",
+        title: "Unduh Sertifikat Halal digital (berlaku seumur hidup selama tidak ubah komposisi)",
+        description:
+          "Setelah Komite Fatwa menerbitkan ketetapan halal, Sertifikat Halal resmi BPJPH dapat langsung diunduh dari dashboard SIHALAL dan label Halal Indonesia bisa dicantumkan di kemasan.",
+        channel: "online",
+      },
+    ],
+    fees: [
+      {
+        id: "halal-fee-sehati",
+        label: "Biaya Sertifikasi Halal Jalur SEHATI (Self Declare UMK)",
+        amount: 0,
+        note: "Disubsidi pemerintah (Rp0) selama kuota SEHATI BPJPH tersedia dan produk memenuhi kriteria Self Declare.",
+        isOfficialPnbp: true,
+        when: { jalur: "self_declare" },
+      },
+      {
+        id: "halal-fee-reguler-daftar",
+        label: "Biaya pendaftaran sertifikasi reguler UMK (Keputusan Kepala BPJPH)",
+        amount: 300000,
+        note: "Belum termasuk biaya pemeriksaan/audit LPH (sekitar Rp350.000 untuk UMK; lebih tinggi untuk skala menengah/besar).",
+        isOfficialPnbp: true,
+        when: { jalur: "reguler" },
+      },
+      {
+        id: "halal-fee-lph",
+        label: "Estimasi biaya pemeriksaan LPH skala UMK",
+        amount: 350000,
+        note: "Nominal akhir sesuai kompleksitas bahan & tarif LPH yang dipilih.",
+        isOfficialPnbp: false,
+        toggleable: true,
+        defaultSelected: true,
+        when: { jalur: "reguler" },
+      },
+    ],
+    fieldTips: [
+      "Sertifikat Halal kini berlaku SEPANJANG MASA (tidak perlu perpanjangan tiap 4 tahun) selama tidak ada perubahan bahan maupun proses produksi.",
+      "Produk olahan daging (bakso, rendang, soto, abon) wajib masuk jalur Reguler karena melibatkan bahan hewani sembelihan — jangan memaksakan jalur Self Declare agar pengajuan tidak ditolak.",
+    ],
+  },
+
+  {
+    slug: "apostille-dokumen",
+    name: "Legalisasi Apostille Dokumen ke Luar Negeri",
+    shortName: "Apostille AHU",
+    category: "hukum",
+    agency: "Ditjen AHU — Kementerian Hukum RI",
+    summary:
+      "Pengesahan satu pintu dokumen Indonesia (ijazah, akta lahir, SKCK, akta nikah) agar sah dipakai kuliah, kerja, atau nikah di 120+ negara.",
+    keywords: [
+      "apostille",
+      "legalisasi",
+      "ahu",
+      "luar negeri",
+      "beasiswa",
+      "ijazah luar negeri",
+      "akta lahir luar negeri",
+      "kemenkum",
+      "kemenkumham",
+    ],
+    estimatedTime: "3–5 hari kerja",
+    priceSummary: "PNBP Rp150.000 / dokumen",
+    isFreeBase: false,
+    lastVerified: "Desember 2026",
+    officialSources: [
+      {
+        label: "Portal Resmi Apostille — Ditjen AHU Kemenkum RI",
+        url: "https://apostille.ahu.go.id/",
+      },
+      {
+        label: "Portal Utama Ditjen AHU Kemenkum RI",
+        url: "https://ahu.go.id/",
+      },
+    ],
+    questions: [
+      {
+        id: "dokumen",
+        label: "Jenis dokumen apa yang ingin di-Apostille?",
+        defaultValue: "pendidikan",
+        options: [
+          { value: "pendidikan", label: "Ijazah / Transkrip Nilai (Kuliah / Kerja)" },
+          { value: "sipil", label: "Akta Kelahiran / Buku Nikah / SKCK" },
+          { value: "notaris", label: "Dokumen Notaris / Perusahaan / Surat Kuasa" },
+        ],
+      },
+      {
+        id: "terjemahan",
+        label: "Apakah negara tujuan meminta terjemahan tersumpah juga ikut di-Apostille?",
+        defaultValue: "asli_saja",
+        options: [
+          { value: "asli_saja", label: "Dokumen Asli Saja (1 Sertifikat)" },
+          {
+            value: "plus_terjemahan",
+            label: "Dokumen Asli + Hasil Penerjemah Tersumpah (2 Sertifikat)",
+          },
+        ],
+      },
+    ],
+    requirements: [
+      {
+        id: "apo-ktp",
+        title: "e-KTP pemohon (dan surat kuasa bermeterai bila diwakilkan)",
+        detail: "Scan berwarna jelas untuk pendaftaran akun di apostille.ahu.go.id.",
+        kind: "digital",
+      },
+      {
+        id: "apo-dok-pendidikan",
+        title: "Scan Ijazah & Transkrip Nilai asli (serta data nama rektor/pejabat penandatangan)",
+        detail:
+          "Pastikan tanda tangan pejabat penerbit sudah terdaftar di database spesimen AHU (atau unggah versi legalisir terbaru kampus).",
+        kind: "digital",
+        when: { dokumen: "pendidikan" },
+      },
+      {
+        id: "apo-dok-sipil",
+        title: "Scan Akta Kelahiran / Buku Nikah / SKCK Mabes Polri asli",
+        detail:
+          "Untuk Akta/KK keluaran baru ber-QR Code TTE Dukcapil, langsung unggah PDF aslinya. Untuk SKCK ke luar negeri, gunakan SKCK tingkat Mabes Polri / Polda sesuai ketentuan negara tujuan.",
+        kind: "digital",
+        when: { dokumen: "sipil" },
+      },
+      {
+        id: "apo-dok-notaris",
+        title: "Dokumen asli yang telah disahkan / dilegalisasi Notaris terdaftar",
+        detail: "Nama notaris harus aktif dalam database AHU Online.",
+        kind: "digital",
+        when: { dokumen: "notaris" },
+      },
+      {
+        id: "apo-terjemahan",
+        title: "Dokumen hasil Penerjemah Tersumpah terdaftar di Kemenkum",
+        detail:
+          "Masing-masing dokumen (asli dan terjemahannya) dihitung sebagai 1 permohonan Apostille terpisah.",
+        kind: "asli",
+        when: { terjemahan: "plus_terjemahan" },
+      },
+    ],
+    steps: [
+      {
+        id: "apo-step-cek-negara",
+        title: "Pastikan negara tujuan termasuk anggota Konvensi Apostille",
+        description:
+          "Lebih dari 120 negara (Jepang, Korea Selatan, Jerman, Belanda, Australia, AS, Inggris, Singapura, dll.) menerima Apostille tanpa perlu legalisasi Kemenlu & Kedutaan. Jika negara tujuan belum anggota (mis. beberapa negara Timur Tengah), gunakan jalur legalisasi reguler Kemenkum → Kemenlu → Kedutaan.",
+        channel: "online",
+        linkLabel: "Cek Daftar Negara & Daftar di Apostille AHU",
+        linkUrl: "https://apostille.ahu.go.id/",
+      },
+      {
+        id: "apo-step-daftar",
+        title: "Buat akun & unggah dokumen di apostille.ahu.go.id",
+        description:
+          "Isi negara tujuan, jenis dokumen, dan nama pejabat penandatangan. Setelah verifikasi spesimen disetujui (sekitar 1–3 hari kerja), sistem akan menerbitkan kode billing SIMPONI.",
+        channel: "online",
+        linkLabel: "Portal Apostille AHU",
+        linkUrl: "https://apostille.ahu.go.id/",
+      },
+      {
+        id: "apo-step-bayar",
+        title: "Bayar PNBP Rp150.000/dokumen & cetak stiker Sertifikat Apostille",
+        description:
+          "Lunasi kode billing lewat bank/e-wallet/marketplace, lalu cetak Sertifikat Apostille di Kantor Wilayah Kemenkum Provinsi terdekat atau pilih titik cetak/pengiriman yang tersedia di portal.",
+        channel: "offline",
+        tip: "Jangan melaminating dokumen asli maupun stiker Apostille karena akan merusak fitur verifikasi fisik.",
+      },
+    ],
+    fees: [
+      {
+        id: "apo-pnbp-1",
+        label: "PNBP Sertifikat Apostille — Dokumen Asli (PP 28/2019)",
+        amount: 150000,
+        note: "Tarif resmi negara per 1 dokumen melalui kode billing SIMPONI.",
+        isOfficialPnbp: true,
+      },
+      {
+        id: "apo-pnbp-2",
+        label: "PNBP Sertifikat Apostille — Dokumen Terjemahan Tersumpah",
+        amount: 150000,
+        note: "Dikenakan terpisah bila dokumen hasil terjemahan juga memerlukan stiker Apostille.",
+        isOfficialPnbp: true,
+        when: { terjemahan: "plus_terjemahan" },
+      },
+    ],
+    fieldTips: [
+      "Tanyakan lebih dulu ke kampus/HRD/kedutaan negara tujuan apakah mereka membutuhkan Apostille pada dokumen asli saja atau juga pada terjemahan tersumpahnya — ini bisa menghemat ratusan ribu rupiah.",
+      "Jika spesimen tanda tangan pejabat lama (mis. rektor tahun 2005) belum terdaftar di AHU, minta surat keterangan/legalisir ulang dari pejabat aktif instansi penerbit.",
+    ],
+  },
+
+  {
+    slug: "pecah-sertifikat-tanah",
+    name: "Pecah / Pemisahan Sertifikat Tanah (ATR/BPN)",
+    shortName: "Pecah Sertifikat Tanah",
+    category: "pertanahan",
+    agency: "Kementerian ATR/BPN (Kantor Pertanahan)",
+    summary:
+      "Memecah 1 SHM/SHGB menjadi beberapa bidang sertifikat baru — misalnya untuk pembagian waris keluarga atau menjual sebagian kavling tanah.",
+    keywords: [
+      "pecah sertifikat",
+      "pemecahan sertifikat",
+      "pemisahan tanah",
+      "shm",
+      "bpn",
+      "atr bpn",
+      "sentuh tanahku",
+      "waris tanah",
+      "kavling",
+    ],
+    estimatedTime: "15–30 hari kerja (termasuk jadwal ukur)",
+    priceSummary: "PNBP Ukur + Daftar mulai ~Rp200rb",
+    isFreeBase: false,
+    lastVerified: "Desember 2026",
+    officialSources: [
+      {
+        label: "Kementerian ATR/BPN & Aplikasi Sentuh Tanahku",
+        url: "https://www.atrbpn.go.id/",
+      },
+    ],
+    questions: [
+      {
+        id: "alasan",
+        label: "Apa tujuan pemecahan sertifikat tanah ini?",
+        defaultValue: "pribadi",
+        options: [
+          {
+            value: "pribadi",
+            label: "Pecah Milik Pribadi / Jual Sebagian",
+            hint: "Bisa langsung diajukan pemilik atau via PPAT",
+          },
+          {
+            value: "waris",
+            label: "Pembagian Waris Keluarga",
+            hint: "Umumnya didahului turun waris atas nama semua ahli waris",
+          },
+        ],
+      },
+    ],
+    requirements: [
+      {
+        id: "pecah-shm",
+        title: "Sertifikat Tanah asli (SHM / SHGB) yang akan dipecah",
+        detail:
+          "Pastikan sertifikat tidak sedang dalam sengketa atau dibebani Hak Tanggungan (jaminan bank) — jika masih di bank harus di-roya lebih dulu.",
+        kind: "asli",
+      },
+      {
+        id: "pecah-ktp-kk",
+        title: "Fotokopi e-KTP & Kartu Keluarga pemilik (atau seluruh ahli waris)",
+        detail: "Bawa asli untuk verifikasi di loket Kantor Pertanahan.",
+        kind: "fotokopi",
+      },
+      {
+        id: "pecah-tapak",
+        title: "Sketsa / rencana gambar pemecahan bidang tanah (Site Plan sederhana)",
+        detail:
+          "Menjelaskan batas pembagian, luas perkiraan tiap bidang, serta akses jalan masing-masing bidang.",
+        kind: "lainnya",
+      },
+      {
+        id: "pecah-patok",
+        title: "Pemasangan tanda batas (patok permanen) di lokasi tanah",
+        detail:
+          "Wajib sudah terpasang sebelum petugas ukur BPN datang ke lokasi dan disetujui tetangga berbatasan (asas kontradiktur delimitasi).",
+        kind: "lainnya",
+      },
+      {
+        id: "pecah-sppt",
+        title: "Fotokopi SPPT PBB tahun terakhir & bukti lunas",
+        detail: "Digunakan untuk verifikasi objek tanah dan NOP.",
+        kind: "fotokopi",
+      },
+      {
+        id: "pecah-waris",
+        title: "Akta Pembagian Hak Bersama (APHB) atau Surat Keterangan Waris",
+        detail:
+          "Jika pemecahan sekaligus membagi sertifikat ke masing-masing nama ahli waris.",
+        kind: "asli",
+        when: { alasan: "waris" },
+        sourceServiceSlug: "balik-nama-sertifikat-tanah",
+      },
+    ],
+    steps: [
+      {
+        id: "pecah-step-sentuh",
+        title: "Cek plot bidang & simulasi PNBP di aplikasi Sentuh Tanahku",
+        description:
+          "Unduh aplikasi resmi Sentuh Tanahku (ATR/BPN) untuk memeriksa apakah bidang tanah sudah terpetakan (plotting) dan menghitung estimasi PNBP pengukuran sesuai luas tanah (PP 128/2015).",
+        channel: "online",
+        linkLabel: "Portal Resmi Kementerian ATR/BPN",
+        linkUrl: "https://www.atrbpn.go.id/",
+      },
+      {
+        id: "pecah-step-loket",
+        title: "Ajukan berkas pemecahan di loket Kantor Pertanahan (BPN)",
+        description:
+          "Serahkan sertifikat asli, formulir permohonan, dan sketsa pemecahan di loket BPN Kab/Kota. Petugas akan menerbitkan Surat Perintah Setor (SPS) resmi untuk dibayar lewat bank/pos.",
+        channel: "offline",
+        tip: "Pemilik sah dapat mengurus pemecahan sendiri langsung ke loket BPN (Program Pelataran akhir pekan tersedia di banyak Kantah) tanpa wajib lewat perantara.",
+      },
+      {
+        id: "pecah-step-ukur",
+        title: "Pengukuran lapangan oleh petugas ukur BPN & tanda tangan tetangga batas",
+        description:
+          "Hadiri jadwal pengukuran di lokasi tanah bersama tetangga yang berbatasan langsung untuk menandatangani Berita Acara Pengukuran.",
+        channel: "offline",
+      },
+      {
+        id: "pecah-step-terbit",
+        title: "Penerbitan Sertifikat Elektronik hasil pemecahan",
+        description:
+          "Setelah Surat Ukur baru dan pembukuan hak selesai, sertifikat induk dinonaktifkan dan diganti dengan beberapa sertifikat bidang baru (saat ini diterbitkan dalam format Sertifikat Elektronik / SHM-el sesuai program ATR/BPN).",
+        channel: "offline",
+      },
+    ],
+    fees: [
+      {
+        id: "pecah-pnbp-daftar",
+        label: "PNBP Pelayanan Pendaftaran Pemecahan (Rp50.000 × 2 bidang contoh)",
+        amount: 100000,
+        note: "Tarif resmi PP 128/2015 adalah Rp50.000 per bidang hasil pemecahan.",
+        isOfficialPnbp: true,
+      },
+      {
+        id: "pecah-pnbp-ukur",
+        label: "Estimasi PNBP Pengukuran bidang luas ≤ 500 m² (PP 128/2015)",
+        amount: 150000,
+        note: "Rumus resmi: Tu = (L/500 × HSBKu) + Rp100.000; nominal pasti tertera pada SPS BPN.",
+        isOfficialPnbp: true,
+      },
+      {
+        id: "pecah-transport-ukur",
+        label: "Akomodasi/transportasi petugas ukur (sesuai jarak lokasi)",
+        amount: 150000,
+        note: "Estimasi di luar SPS apabila lokasi jauh; pastikan tidak membayar biaya tanpa bukti resmi.",
+        isOfficialPnbp: false,
+        toggleable: true,
+        defaultSelected: false,
+      },
+    ],
+    fieldTips: [
+      "Untuk pemecahan sertifikat atas nama sendiri (belum dijual ke orang lain), tidak ada pajak BPHTB maupun PPh final karena belum terjadi pengalihan hak.",
+      "Pasang patok batas permanen (beton/pipa) dan komunikasikan lebih dulu dengan tetangga batas sebelum hari pengukuran agar proses di lapangan tidak tertunda.",
+    ],
+  },
 ];

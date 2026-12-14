@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import {
   ArrowRightIcon,
   ChatIcon,
@@ -20,16 +20,16 @@ interface ChatMessage {
 }
 
 const STARTER_PROMPTS = [
-  "KTP hilang di Bandung syaratnya apa?",
-  "Biaya perpanjang SIM C berapa?",
+  "Biaya balik nama motor bekas berapa?",
+  "Syarat surat pindah SKPWNI di Depok",
+  "Cara daftar sertifikat halal gratis UMK",
   "Dompet hilang harus urus apa dulu?",
-  "Cara menjadi WNI lewat jalur resmi",
 ];
 
 const INITIAL_MESSAGE: ChatMessage = {
   id: "welcome",
   role: "assistant",
-  text: "Halo! Tanyakan syarat dokumen, estimasi biaya resmi (PNBP), urutan urus berkas, atau aturan daerah Anda. Semua jawaban langsung merujuk data panduan Urusin.",
+  text: "Halo! Saya Udin AI. Tanyakan syarat berkas, tarif resmi PNBP, urutan situasi hidup, atau aturan khusus di daerah Anda — semua langsung merujuk data terverifikasi Urusin.",
 };
 
 export function ChatAssistant() {
@@ -39,7 +39,18 @@ export function ChatAssistant() {
   const [loading, setLoading] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_MESSAGE]);
   const listRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const nextIdRef = useRef(1);
+  const regionRef = useRef(region);
+  const loadingRef = useRef(loading);
+
+  useEffect(() => {
+    regionRef.current = region;
+  }, [region]);
+
+  useEffect(() => {
+    loadingRef.current = loading;
+  }, [loading]);
 
   const nextId = (prefix: string) => {
     const id = `${prefix}-${nextIdRef.current}`;
@@ -47,78 +58,115 @@ export function ChatAssistant() {
     return id;
   };
 
-  const scrollToBottom = () => {
+  const scrollToBottom = useCallback(() => {
     requestAnimationFrame(() => {
       if (listRef.current) {
         listRef.current.scrollTop = listRef.current.scrollHeight;
       }
     });
-  };
+  }, []);
 
-  const ask = async (rawText: string) => {
-    const question = rawText.trim();
-    if (!question || loading) return;
+  const ask = useCallback(
+    async (rawText: string) => {
+      const question = rawText.trim();
+      if (!question || loadingRef.current) return;
 
-    const userMsg: ChatMessage = {
-      id: nextId("u"),
-      role: "user",
-      text: question,
-    };
-
-    setMessages((prev) => [...prev, userMsg]);
-    setInput("");
-    setLoading(true);
-    scrollToBottom();
-
-    try {
-      const res = await fetch("/api/assistant", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: question, regionCode: region }),
-      });
-
-      const data = (await res.json()) as {
-        ok?: boolean;
-        reply?: AssistantReply;
-        error?: string;
+      const userMsg: ChatMessage = {
+        id: nextId("u"),
+        role: "user",
+        text: question,
       };
 
-      const botMsg: ChatMessage =
-        res.ok && data.ok && data.reply
-          ? {
-              id: nextId("a"),
-              role: "assistant",
-              text: data.reply.text,
-              reply: data.reply,
-            }
-          : {
-              id: nextId("a"),
-              role: "assistant",
-              text:
-                data.error ??
-                "Maaf, gagal memproses pertanyaan. Silakan coba lagi.",
-            };
+      setMessages((prev) => [...prev, userMsg]);
+      setInput("");
+      setLoading(true);
+      loadingRef.current = true;
+      scrollToBottom();
 
-      setMessages((prev) => [...prev, botMsg]);
-      scrollToBottom();
-    } catch {
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: nextId("a"),
-          role: "assistant",
-          text: "Koneksi sedang bermasalah. Anda tetap bisa membuka panduan langsung dari daftar layanan di halaman utama.",
-        },
-      ]);
-      scrollToBottom();
-    } finally {
-      setLoading(false);
-    }
-  };
+      try {
+        const res = await fetch("/api/assistant", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: question,
+            regionCode: regionRef.current,
+          }),
+        });
+
+        const data = (await res.json()) as {
+          ok?: boolean;
+          reply?: AssistantReply;
+          error?: string;
+        };
+
+        const botMsg: ChatMessage =
+          res.ok && data.ok && data.reply
+            ? {
+                id: nextId("a"),
+                role: "assistant",
+                text: data.reply.text,
+                reply: data.reply,
+              }
+            : {
+                id: nextId("a"),
+                role: "assistant",
+                text:
+                  data.error ??
+                  "Maaf, Udin AI gagal memproses pertanyaan. Silakan coba lagi.",
+              };
+
+        setMessages((prev) => [...prev, botMsg]);
+        scrollToBottom();
+      } catch {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: nextId("a"),
+            role: "assistant",
+            text: "Koneksi sedang bermasalah. Anda tetap bisa membuka panduan langsung dari daftar layanan di halaman utama.",
+          },
+        ]);
+        scrollToBottom();
+      } finally {
+        setLoading(false);
+        loadingRef.current = false;
+      }
+    },
+    [scrollToBottom]
+  );
+
+  useEffect(() => {
+    const onOpenUdin = (event: Event) => {
+      const custom = event as CustomEvent<{ prompt?: string }>;
+      setOpen(true);
+      const prompt = custom.detail?.prompt?.trim();
+      if (prompt) {
+        void ask(prompt);
+      } else {
+        requestAnimationFrame(() => inputRef.current?.focus());
+      }
+    };
+    window.addEventListener("urusin:open-udin", onOpenUdin);
+    return () => window.removeEventListener("urusin:open-udin", onOpenUdin);
+  }, [ask]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open]);
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     void ask(input);
+  };
+
+  const handleResetChat = () => {
+    setMessages([INITIAL_MESSAGE]);
+    setInput("");
   };
 
   return (
@@ -126,36 +174,58 @@ export function ChatAssistant() {
       {!open ? (
         <button
           type="button"
-          onClick={() => setOpen(true)}
-          aria-label="Buka asisten tanya Urusin"
+          onClick={() => {
+            setOpen(true);
+            requestAnimationFrame(() => inputRef.current?.focus());
+          }}
+          aria-label="Buka Tanya Udin (Udin AI)"
           className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#d6d3c9] bg-white px-4 py-2.5 text-sm font-medium text-stone-900 shadow-sm transition-colors hover:border-[#b42318] hover:text-[#b42318]"
         >
           <ChatIcon className="h-4 w-4 text-[#b42318]" />
-          <span>Tanya Urusin</span>
+          <span>Tanya Udin</span>
+          <span className="rounded bg-[#fef3f2] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#b42318]">
+            AI
+          </span>
         </button>
       ) : (
         <section
-          aria-label="Asisten Tanya Urusin"
-          className="flex h-[min(520px,calc(100vh-5rem))] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl border border-[#d6d3c9] bg-[#faf9f5] shadow-lg"
+          aria-label="Tanya Udin — Udin AI Asisten Birokrasi"
+          className="flex h-[min(540px,calc(100vh-5rem))] w-[min(390px,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl border border-[#d6d3c9] bg-[#faf9f5] shadow-lg"
         >
           {/* Header */}
           <div className="flex items-center justify-between border-b border-[#e5e3dc] bg-white px-4 py-3">
             <div>
-              <h2 className="text-sm font-semibold text-stone-900">
-                Tanya Urusin
-              </h2>
+              <div className="flex items-center gap-1.5">
+                <h2 className="text-sm font-semibold text-stone-900">
+                  Tanya Udin
+                </h2>
+                <span className="rounded bg-[#fef3f2] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#b42318]">
+                  Udin AI
+                </span>
+              </div>
               <p className="text-[11px] text-stone-500">
-                Bantuan cepat syarat, tarif PNBP &amp; urutan berkas
+                Asisten Birokrasi Indonesia · Syarat, PNBP &amp; Wilayah
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              aria-label="Tutup asisten"
-              className="cursor-pointer rounded-md p-1 text-stone-500 transition-colors hover:bg-[#f3f1ea] hover:text-stone-900"
-            >
-              <CloseIcon className="h-4 w-4" />
-            </button>
+            <div className="flex items-center gap-1">
+              {messages.length > 1 && (
+                <button
+                  type="button"
+                  onClick={handleResetChat}
+                  className="cursor-pointer rounded px-2 py-1 text-[11px] text-stone-500 transition-colors hover:bg-[#f3f1ea] hover:text-stone-900"
+                >
+                  Reset
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Tutup Tanya Udin"
+                className="cursor-pointer rounded-md p-1 text-stone-500 transition-colors hover:bg-[#f3f1ea] hover:text-stone-900"
+              >
+                <CloseIcon className="h-4 w-4" />
+              </button>
+            </div>
           </div>
 
           {/* Daftar Pesan */}
@@ -237,7 +307,7 @@ export function ChatAssistant() {
             {messages.length === 1 && (
               <div className="pt-1">
                 <p className="mb-1.5 text-[11px] font-medium text-stone-500">
-                  Contoh pertanyaan cepat:
+                  Coba tanyakan ke Udin AI:
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   {STARTER_PROMPTS.map((prompt) => (
@@ -257,7 +327,7 @@ export function ChatAssistant() {
             {loading && (
               <div className="flex justify-start">
                 <div className="rounded-lg border border-[#e5e3dc] bg-white px-3 py-2 text-stone-500">
-                  Mencari panduan...
+                  Udin sedang mengecek panduan...
                 </div>
               </div>
             )}
@@ -269,12 +339,13 @@ export function ChatAssistant() {
             className="flex items-center gap-2 border-t border-[#e5e3dc] bg-white p-2.5"
           >
             <input
+              ref={inputRef}
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               maxLength={400}
-              placeholder="Tulis pertanyaan (mis. SIM C hilang)..."
-              aria-label="Tulis pertanyaan untuk asisten Urusin"
+              placeholder="Tanya Udin (mis. balik nama motor, SPT, KIA)..."
+              aria-label="Tulis pertanyaan untuk Udin AI"
               className="min-w-0 flex-1 rounded-md border border-[#d6d3c9] bg-[#faf9f5] px-3 py-2 text-xs text-stone-900 placeholder:text-stone-400 focus:border-[#b42318] focus:bg-white focus:outline-none"
             />
             <button

@@ -182,6 +182,7 @@ export const CATEGORY_LABELS: Record<BureaucracyService["category"], string> = {
   pertanahan: "Pertanahan",
   pajak: "Perpajakan",
   usaha: "Perizinan Usaha",
+  hukum: "Hukum & Legalisasi",
 };
 
 export const DOCUMENT_KIND_LABELS: Record<RequirementItem["kind"], string> = {

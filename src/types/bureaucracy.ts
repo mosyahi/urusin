@@ -8,7 +8,8 @@ export type ServiceCategory =
   | "pernikahan"
   | "pertanahan"
   | "pajak"
-  | "usaha";
+  | "usaha"
+  | "hukum";
 
 export type DocumentKind =
   | "asli"

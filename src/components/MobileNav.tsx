@@ -7,13 +7,13 @@ import { CloseIcon, MenuIcon } from "@/components/Icons";
 const NAV_ITEMS = [
   {
     href: "/#daftar-layanan",
-    label: "Layanan Dokumen",
-    hint: "e-KTP, KK, SIM, STNK, Paspor, SKCK, BPJS, dll.",
+    label: "Layanan Dokumen (24)",
+    hint: "e-KTP, KK, SKPWNI, SIM, Balik Nama, Paspor, SPT, Halal, Apostille, dll.",
   },
   {
     href: "/#situasi-hidup",
-    label: "Situasi Hidup",
-    hint: "Urutan urus dokumen untuk dompet hilang, nikah, dll.",
+    label: "Situasi Hidup (10)",
+    hint: "Dompet hilang, beli motor bekas, merantau, mulai UMKM, resign/PHK, dll.",
   },
   {
     href: "/layanan/cara-menjadi-wni",

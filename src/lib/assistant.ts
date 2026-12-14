@@ -55,7 +55,6 @@ const GENERIC_MODIFIERS = new Set([
   "baru",
   "perpanjang",
   "pindah",
-  "pindah domisili",
   "domisili",
   "bayi",
   "lahir",
@@ -75,41 +74,73 @@ const GENERIC_MODIFIERS = new Set([
   "cetak mandiri",
   "mandiri",
   "kuliner",
-  "halal",
   "toko online",
   "lamar kerja",
   "cpns",
   "bumn",
   "visa",
+  "luar negeri",
+  "umkm",
+  "bekas",
+  "anak",
+  "beasiswa",
+  "melamar kerja",
 ]);
 
 const REGION_ALIASES: Array<{ pattern: RegExp; code: RegionCode }> = [
   { pattern: /\btebet\b/, code: "kec-tebet-jaksel" },
   { pattern: /\b(jakarta selatan|jaksel)\b/, code: "kota-jakarta-selatan" },
+  { pattern: /\bkemayoran\b/, code: "kec-kemayoran-jakpus" },
+  { pattern: /\b(jakarta pusat|jakpus)\b/, code: "kota-jakarta-pusat" },
   { pattern: /\b(dki|jakarta|jkt)\b/, code: "dki-jakarta" },
   { pattern: /\bcoblong\b|\bdago\b/, code: "kec-coblong-bandung" },
   { pattern: /\bbandung\b|\bbdg\b/, code: "kota-bandung" },
+  { pattern: /\b(kabupaten bekasi|kab bekasi|cikarang)\b/, code: "kab-bekasi" },
   { pattern: /\bbekasi\b/, code: "kota-bekasi" },
+  { pattern: /\bbeji\b|\bkukusan\b|\bpondok cina\b/, code: "kec-beji-depok" },
+  { pattern: /\bdepok\b/, code: "kota-depok" },
+  { pattern: /\bbogor\b/, code: "kota-bogor" },
   { pattern: /\b(jawa barat|jabar)\b/, code: "prov-jawa-barat" },
   { pattern: /\bserpong\b/, code: "kec-serpong-tangsel" },
   { pattern: /\b(tangerang selatan|tangsel)\b/, code: "kota-tangerang-selatan" },
+  { pattern: /\btangerang\b/, code: "kota-tangerang" },
   { pattern: /\bbanten\b/, code: "prov-banten" },
   { pattern: /\bsemarang tengah\b/, code: "kec-semarang-tengah" },
   { pattern: /\bsemarang\b|\bsmg\b/, code: "kota-semarang" },
+  { pattern: /\b(solo|surakarta)\b/, code: "kota-surakarta" },
   { pattern: /\b(jawa tengah|jateng)\b/, code: "prov-jawa-tengah" },
   { pattern: /\bkota (jogja|yogya|yogyakarta)\b/, code: "kota-yogyakarta" },
   { pattern: /\b(jogja|yogya|yogyakarta|diy)\b/, code: "di-yogyakarta" },
   { pattern: /\bgenteng\b|\bsiola\b/, code: "kec-genteng-surabaya" },
   { pattern: /\bsurabaya\b|\bsby\b/, code: "kota-surabaya" },
+  { pattern: /\bmalang\b/, code: "kota-malang" },
   { pattern: /\b(jawa timur|jatim)\b/, code: "prov-jawa-timur" },
   { pattern: /\bmedan\b/, code: "kota-medan" },
   { pattern: /\b(sumatera utara|sumut)\b/, code: "prov-sumatera-utara" },
+  { pattern: /\bpalembang\b/, code: "kota-palembang" },
+  { pattern: /\b(sumatera selatan|sumsel)\b/, code: "prov-sumatera-selatan" },
+  { pattern: /\bpekanbaru\b/, code: "kota-pekanbaru" },
+  { pattern: /\briau\b/, code: "prov-riau" },
+  { pattern: /\bpadang\b/, code: "kota-padang" },
+  { pattern: /\b(sumatera barat|sumbar)\b/, code: "prov-sumatera-barat" },
+  { pattern: /\bbandar lampung\b/, code: "kota-bandar-lampung" },
+  { pattern: /\blampung\b/, code: "prov-lampung" },
   { pattern: /\bdenpasar\b/, code: "kota-denpasar" },
   { pattern: /\bbali\b/, code: "prov-bali" },
+  { pattern: /\b(mataram|lombok)\b/, code: "kota-mataram" },
+  { pattern: /\b(ntb|nusa tenggara barat)\b/, code: "prov-ntb" },
   { pattern: /\bbalikpapan\b/, code: "kota-balikpapan" },
   { pattern: /\b(kalimantan timur|kaltim)\b/, code: "prov-kalimantan-timur" },
+  { pattern: /\bbanjarmasin\b/, code: "kota-banjarmasin" },
+  { pattern: /\b(kalimantan selatan|kalsel)\b/, code: "prov-kalimantan-selatan" },
+  { pattern: /\bpontianak\b/, code: "kota-pontianak" },
+  { pattern: /\b(kalimantan barat|kalbar)\b/, code: "prov-kalimantan-barat" },
   { pattern: /\bmakassar\b/, code: "kota-makassar" },
   { pattern: /\b(sulawesi selatan|sulsel)\b/, code: "prov-sulawesi-selatan" },
+  { pattern: /\bmanado\b/, code: "kota-manado" },
+  { pattern: /\b(sulawesi utara|sulut)\b/, code: "prov-sulawesi-utara" },
+  { pattern: /\bjayapura\b/, code: "kota-jayapura" },
+  { pattern: /\bpapua\b/, code: "prov-papua" },
 ];
 
 function detectRegion(
@@ -161,6 +192,49 @@ function detectLifeEvent(
   ) {
     return lifeEvents.find((e) => e.slug === "mulai-kerja-pertama");
   }
+  if (
+    /\b(beli|abis beli|baru beli)\s+(motor|mobil|kendaraan)\s+(bekas|seken|second)\b/.test(
+      normQuery
+    )
+  ) {
+    return lifeEvents.find((e) => e.slug === "beli-kendaraan-bekas");
+  }
+  if (
+    /\b(pindah kota|merantau|pindah provinsi)\b/.test(normQuery) &&
+    !/\bskpwni\b/.test(normQuery)
+  ) {
+    return lifeEvents.find((e) => e.slug === "pindah-kota-merantau");
+  }
+  if (
+    /\b(keluarga|orang tua|ayah|ibu|suami|istri)\s+meninggal\b/.test(
+      normQuery
+    ) &&
+    !/\bakta kematian\b/.test(normQuery)
+  ) {
+    return lifeEvents.find((e) => e.slug === "keluarga-meninggal");
+  }
+  if (
+    /\b(mulai|buka|mau buka|rintis)\s+(usaha|bisnis|umkm|warung|jualan|kuliner)\b/.test(
+      normQuery
+    )
+  ) {
+    return lifeEvents.find((e) => e.slug === "mulai-usaha-umkm");
+  }
+  if (
+    /\b(persiapan|mau|berangkat)\s+(kuliah|kerja|studi)\s+(ke\s+)?luar negeri\b/.test(
+      normQuery
+    )
+  ) {
+    return lifeEvents.find((e) => e.slug === "persiapan-luar-negeri");
+  }
+  if (
+    /\b(abis|habis|baru|kena)\s+(resign|phk|berhenti kerja)\b/.test(
+      normQuery
+    ) &&
+    !/\b(jht|jmo|lapak asik)\b/.test(normQuery)
+  ) {
+    return lifeEvents.find((e) => e.slug === "resign-atau-phk");
+  }
   return undefined;
 }
 
@@ -191,8 +265,13 @@ function handleSpecialCases(normQuery: string): AssistantReply | null {
     };
   }
 
-  // 2. Ijazah Hilang / Rusak
-  if (/\b(ijazah|ijasah)\b/.test(normQuery) && !/\b(paspor|skck|ktp|kk)\b/.test(normQuery)) {
+  // 2. Ijazah Hilang / Rusak (bukan Apostille/legalisasi luar negeri)
+  if (
+    /\b(ijazah|ijasah)\b/.test(normQuery) &&
+    !/\b(paspor|skck|ktp|kk|apostille|legalisasi|luar negeri|beasiswa)\b/.test(
+      normQuery
+    )
+  ) {
     return {
       text: "Ijazah yang hilang atau rusak tidak dapat dicetak ulang sebagai ijazah asli, tetapi Anda bisa mengurus Surat Keterangan Pengganti Ijazah (SKPI) resmi sesuai Permendikbud No. 29/2014:",
       bullets: [
@@ -378,6 +457,65 @@ function inferPresetForService(
       else if (/\b(anak|ganda|affidavit|pasal 6)\b/.test(normQuery))
         preset.jalur = "anak_ganda";
       break;
+
+    case "surat-pindah-skpwni":
+      if (/\b(dalam kota|satu kota|antar kecamatan)\b/.test(normQuery))
+        preset.cakupan = "dalam_kota";
+      if (/\b(semua|seluruh|sekeluarga)\b/.test(normQuery))
+        preset.anggota = "semua";
+      break;
+
+    case "kartu-identitas-anak-kia":
+      if (/\b(hilang|ilang|rusak)\b/.test(normQuery))
+        preset.usia = "hilang_rusak";
+      else if (/\b(sd|smp|sma|foto|5 tahun|6 tahun|7 tahun|sekolah)\b/.test(normQuery))
+        preset.usia = "sekolah";
+      break;
+
+    case "akta-kematian":
+      if (/\b(hilang|ilang|rusak)\b/.test(normQuery))
+        preset.kondisi = "hilang_rusak";
+      break;
+
+    case "akta-perkawinan-perceraian":
+      if (/\b(cerai|perceraian)\b/.test(normQuery)) preset.jenis = "perceraian";
+      break;
+
+    case "balik-nama-kendaraan":
+      if (/\bmobil\b/.test(normQuery)) preset.jenis = "mobil";
+      else if (/\bmotor\b/.test(normQuery)) preset.jenis = "motor";
+      if (/\b(mutasi|cabut berkas|beda kota|beda provinsi|luar daerah)\b/.test(normQuery))
+        preset.wilayah = "mutasi";
+      break;
+
+    case "kartu-kuning-ak1":
+      if (/\b(perpanjang|lapor|6 bulan)\b/.test(normQuery))
+        preset.kondisi = "lapor";
+      break;
+
+    case "lapor-spt-tahunan":
+      if (/\b(umkm|usaha|pedagang|freelance|omzet)\b/.test(normQuery))
+        preset.profesi = "umkm";
+      else if (/\b(nihil|belum kerja|tidak kerja|pengangguran)\b/.test(normQuery))
+        preset.profesi = "nihil";
+      break;
+
+    case "sertifikat-halal-sehati":
+      if (/\b(reguler|daging|bakso|rendang|lph|menengah)\b/.test(normQuery))
+        preset.jalur = "reguler";
+      break;
+
+    case "apostille-dokumen":
+      if (/\b(akta|nikah|skck|lahir)\b/.test(normQuery)) preset.dokumen = "sipil";
+      else if (/\b(notaris|perusahaan|kuasa)\b/.test(normQuery))
+        preset.dokumen = "notaris";
+      if (/\b(terjemah|terjemahan|sworn|tersumpah)\b/.test(normQuery))
+        preset.terjemahan = "plus_terjemahan";
+      break;
+
+    case "pecah-sertifikat-tanah":
+      if (/\bwaris\b/.test(normQuery)) preset.alasan = "waris";
+      break;
   }
 
   return preset;
@@ -427,6 +565,62 @@ function scoreService(service: BureaucracyService, normQuery: string): number {
     subjectScore += 12;
   }
 
+  // Disambiguasi Balik Nama Kendaraan vs Balik Nama Tanah vs Pecah Sertifikat
+  if (
+    service.slug === "balik-nama-kendaraan" &&
+    /\b(motor|mobil|kendaraan|stnk|bpkb|bbnkb|samsat|mutasi)\b/.test(normQuery) &&
+    /\b(balik nama|mutasi|cabut berkas|bbnkb)\b/.test(normQuery)
+  ) {
+    subjectScore += 20;
+  }
+  if (
+    service.slug === "balik-nama-sertifikat-tanah" &&
+    /\b(tanah|rumah|shm|shgb|bpn|ppat|ajb|sertifikat)\b/.test(normQuery) &&
+    !/\b(pecah|pemecahan|pemisahan)\b/.test(normQuery)
+  ) {
+    subjectScore += 16;
+  }
+  if (
+    service.slug === "pecah-sertifikat-tanah" &&
+    /\b(pecah|pemecahan|pemisahan|kavling)\b/.test(normQuery) &&
+    /\b(sertifikat|tanah|shm|bpn)\b/.test(normQuery)
+  ) {
+    subjectScore += 22;
+  }
+
+  // Disambiguasi Lapor SPT vs NPWP
+  if (
+    service.slug === "lapor-spt-tahunan" &&
+    /\b(spt|1721|efiling|lapor pajak|lapor tahunan)\b/.test(normQuery)
+  ) {
+    subjectScore += 18;
+  }
+
+  // Disambiguasi Surat Pindah SKPWNI vs e-KTP
+  if (
+    service.slug === "surat-pindah-skpwni" &&
+    /\b(skpwni|surat pindah|pindah domisili|pindah alamat|cabut berkas)\b/.test(
+      normQuery
+    ) &&
+    !/\b(stnk|bpkb|motor|mobil|kendaraan)\b/.test(normQuery)
+  ) {
+    subjectScore += 16;
+  }
+
+  // Disambiguasi Sertifikat Halal & Apostille
+  if (
+    service.slug === "sertifikat-halal-sehati" &&
+    /\b(halal|sihalal|sehati|bpjph|pirt|spp-irt)\b/.test(normQuery)
+  ) {
+    subjectScore += 18;
+  }
+  if (
+    service.slug === "apostille-dokumen" &&
+    /\b(apostille|legalisasi)\b/.test(normQuery)
+  ) {
+    subjectScore += 20;
+  }
+
   // Wajib ada minimal 1 kecocokan subjek dokumen/layanan agar kata umum seperti "hilang" tidak false-positive!
   if (subjectScore === 0) return 0;
   return subjectScore + modifierBonus;
@@ -450,20 +644,26 @@ export function answerBureaucracyQuestion(
 
   if (!normQuery || normQuery.length < 2) {
     return {
-      text: 'Halo! Tulis dokumen atau situasi yang ingin Anda urus — misalnya "KTP hilang di Bandung", "biaya perpanjang SIM C", "cara menjadi WNI", atau "dompet hilang".',
+      text: 'Halo! Saya Udin AI. Tulis dokumen atau situasi yang ingin Anda urus — misalnya "biaya balik nama motor bekas", "SKPWNI di Depok", "sertifikat halal gratis", atau "dompet hilang".',
     };
   }
 
   if (
-    /^(halo|hai|hi|hello|pagi|siang|sore|malam|assalamualaikum|permisi|tes|test)$/.test(
+    /^(halo|hai|hi|hello|pagi|siang|sore|malam|assalamualaikum|permisi|tes|test|udin|hai udin|halo udin)$/.test(
       normQuery
     )
   ) {
     return {
-      text: "Halo! Ada dokumen yang sedang ingin diurus? Anda bisa tanya syarat, alur online/datang langsung, estimasi tarif PNBP, atau aturan khusus di daerah Anda.",
+      text: "Halo! Saya Udin AI, asisten birokrasi Urusin. Ada dokumen yang sedang ingin diurus? Anda bisa tanya syarat, alur online/datang langsung, estimasi tarif PNBP, atau aturan khusus di daerah Anda.",
       actions: [
-        { label: "Lihat semua layanan", href: "/#daftar-layanan" },
-        { label: "Paket Situasi Hidup", href: "/#situasi-hidup" },
+        {
+          label: `Lihat ${catalog.services.length} layanan`,
+          href: "/#daftar-layanan",
+        },
+        {
+          label: `${catalog.lifeEvents.length} Paket Situasi Hidup`,
+          href: "/#situasi-hidup",
+        },
       ],
     };
   }
@@ -515,10 +715,16 @@ export function answerBureaucracyQuestion(
 
   if (scored.length === 0) {
     return {
-      text: "Topik itu belum termasuk layanan birokrasi yang ada di Urusin (atau belum cukup spesifik). Sebutkan nama dokumennya seperti e-KTP, KK, Akta Kelahiran, SIM, STNK, Paspor, SKCK, BPJS Kesehatan, Klaim JHT, Nikah KUA, Balik Nama SHM, NPWP, NIB UMKM, atau Cara Jadi WNI.",
+      text: `Udin AI belum menemukan topik itu di ${catalog.services.length} panduan Urusin (atau kata kuncinya belum spesifik). Coba sebutkan dokumen seperti e-KTP, KK, SKPWNI, KIA, Akta Kelahiran/Kematian, SIM, STNK, Balik Nama Kendaraan, Paspor, SKCK, BPJS, Klaim JHT, Kartu Kuning AK1, NPWP, Lapor SPT, NIB, Sertifikat Halal, Apostille, atau Pecah/Balik Nama SHM.`,
       actions: [
-        { label: "Telusuri 14 panduan", href: "/#daftar-layanan" },
-        { label: "Lihat Situasi Hidup", href: "/#situasi-hidup" },
+        {
+          label: `Telusuri ${catalog.services.length} panduan`,
+          href: "/#daftar-layanan",
+        },
+        {
+          label: `Lihat ${catalog.lifeEvents.length} Situasi Hidup`,
+          href: "/#situasi-hidup",
+        },
       ],
     };
   }

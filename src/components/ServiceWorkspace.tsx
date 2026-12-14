@@ -79,6 +79,7 @@ export function ServiceWorkspace({
     return initial;
   });
   const [copied, setCopied] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
 
   const answers = useMemo(
     () =>
@@ -283,6 +284,24 @@ export function ServiceWorkspace({
     }
   };
 
+  const handleCopyShareLink = async () => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams();
+    for (const q of visibleQuestions) {
+      if (answers[q.id]) params.set(q.id, answers[q.id]);
+    }
+    const shareUrl = `${window.location.origin}/layanan/${service.slug}${
+      params.toString() ? `#${params.toString()}` : ""
+    }`;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setLinkCopied(true);
+      setTimeout(() => setLinkCopied(false), 2200);
+    } catch {
+      // Abaikan jika izin clipboard dibatasi
+    }
+  };
+
   const handleSelectRegion = (nextRegion: RegionCode) => {
     saveStoredRegion(nextRegion);
   };
@@ -336,6 +355,51 @@ export function ServiceWorkspace({
           </div>
         </dl>
       </header>
+
+      {/* Bar Lompat Cepat & Kesiapan Ringkas */}
+      <nav
+        aria-label="Lompat ke bagian panduan"
+        className="no-print sticky top-14 z-20 -mx-4 mt-4 border-y border-[#e5e3dc] bg-[#faf9f5]/95 px-4 py-2 backdrop-blur-xs sm:mx-0 sm:rounded-lg sm:border sm:px-3"
+      >
+        <div className="flex items-center justify-between gap-3">
+          <div className="no-scrollbar flex items-center gap-1 overflow-x-auto text-xs font-medium text-stone-600">
+            <a
+              href="#bagian-kondisi"
+              className="shrink-0 rounded px-2 py-1 transition-colors hover:bg-[#ebe8df] hover:text-stone-900"
+            >
+              01 Kondisi
+            </a>
+            <a
+              href="#bagian-berkas"
+              className="shrink-0 rounded px-2 py-1 transition-colors hover:bg-[#ebe8df] hover:text-stone-900"
+            >
+              02 Berkas
+            </a>
+            <a
+              href="#bagian-alur"
+              className="shrink-0 rounded px-2 py-1 transition-colors hover:bg-[#ebe8df] hover:text-stone-900"
+            >
+              03 Alur
+            </a>
+            <a
+              href="#bagian-biaya"
+              className="shrink-0 rounded px-2 py-1 transition-colors hover:bg-[#ebe8df] hover:text-stone-900"
+            >
+              04 Biaya
+            </a>
+          </div>
+          <a
+            href="#bagian-berkas"
+            className={`shrink-0 rounded-full px-2.5 py-0.5 font-mono text-[11px] font-medium tabular-nums ${
+              progressPercent === 100
+                ? "bg-[#f0fdf4] text-[#15803d]"
+                : "bg-white text-stone-700 ring-1 ring-[#e5e3dc]"
+            }`}
+          >
+            {completedRequiredCount}/{requiredDocs.length} siap
+          </a>
+        </div>
+      </nav>
 
       {/* Panel Hierarki Wilayah (Nasional -> Provinsi -> Kota/Kab -> Kecamatan) */}
       <section className="mt-6 rounded-lg border border-[#e5e3dc] bg-white p-4 sm:p-5">
@@ -489,7 +553,7 @@ export function ServiceWorkspace({
       </section>
 
       {/* 1. Interactive Decision Wizard */}
-      <section className="mt-8">
+      <section id="bagian-kondisi" className="mt-8 scroll-mt-28">
         <div className="mb-3 flex items-baseline gap-2">
           <span className="font-mono text-xs font-semibold text-[#b42318]">
             01
@@ -558,7 +622,7 @@ export function ServiceWorkspace({
       </section>
 
       {/* 2. Smart Checklist Berkas */}
-      <section className="mt-9 print-break-avoid">
+      <section id="bagian-berkas" className="mt-9 scroll-mt-28 print-break-avoid">
         <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
           <div className="flex items-baseline gap-2">
             <span className="font-mono text-xs font-semibold text-[#b42318]">
@@ -569,14 +633,21 @@ export function ServiceWorkspace({
             </h2>
           </div>
 
-          <div className="no-print flex items-center gap-2">
+          <div className="no-print flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={handleCopyChecklist}
               className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[#d6d3c9] bg-white px-2.5 py-1.5 text-xs font-medium text-stone-700 transition-colors hover:border-stone-400 hover:text-stone-900"
             >
               <CopyIcon className="h-3.5 w-3.5" />
-              <span>{copied ? "Tersalin!" : "Salin daftar"}</span>
+              <span>{copied ? "Daftar tersalin!" : "Salin daftar"}</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleCopyShareLink}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[#d6d3c9] bg-white px-2.5 py-1.5 text-xs font-medium text-stone-700 transition-colors hover:border-stone-400 hover:text-stone-900"
+            >
+              <span>{linkCopied ? "Link tersalin!" : "Salin link"}</span>
             </button>
             <button
               type="button"
@@ -690,7 +761,7 @@ export function ServiceWorkspace({
       </section>
 
       {/* 3. Alur Online & Offline */}
-      <section className="mt-9">
+      <section id="bagian-alur" className="mt-9 scroll-mt-28">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-baseline gap-2">
             <span className="font-mono text-xs font-semibold text-[#b42318]">
@@ -789,7 +860,7 @@ export function ServiceWorkspace({
       </section>
 
       {/* 4. Estimasi Biaya Resmi (PNBP) & Kalkulator */}
-      <section className="mt-9 print-break-avoid">
+      <section id="bagian-biaya" className="mt-9 scroll-mt-28 print-break-avoid">
         <div className="mb-3 flex items-baseline gap-2">
           <span className="font-mono text-xs font-semibold text-[#b42318]">
             04

@@ -53,6 +53,12 @@ export async function generateMetadata({
         },
       ],
     },
+    twitter: {
+      card: "summary_large_image",
+      title: `${title} — Urusin`,
+      description,
+      images: ["/og-image.png"],
+    },
   };
 }
 
@@ -88,6 +94,11 @@ async function ServiceDetailContent({
   ]);
 
   const siteUrl = getSiteUrl();
+  const primaryDocs = service.requirements
+    .filter((r) => !r.optional)
+    .slice(0, 5)
+    .map((r) => r.title);
+  const onlineSteps = service.steps.filter((s) => s.channel === "online");
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -124,6 +135,46 @@ async function ServiceDetailContent({
           name: step.title,
           text: step.description,
         })),
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: [
+          {
+            "@type": "Question",
+            name: `Berapa biaya resmi untuk mengurus ${service.shortName}?`,
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: `Patokan tarif resmi (PNBP) untuk ${service.name} adalah ${service.priceSummary}. Detail komponen biaya bergantung pada kondisi pengurusan dan dapat dihitung pada kalkulator PNBP di halaman ini.`,
+            },
+          },
+          {
+            "@type": "Question",
+            name: `Apa saja syarat berkas utama untuk mengurus ${service.shortName}?`,
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: `Berkas utama yang umumnya diperlukan antara lain: ${primaryDocs.join("; ")}. Gunakan fitur checklist kondisi di atas untuk melihat daftar berkas yang tepat sesuai keperluan Anda.`,
+            },
+          },
+          {
+            "@type": "Question",
+            name: `Berapa lama waktu proses pengurusan ${service.shortName}?`,
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: `Estimasi waktu penyelesaian ${service.name} di ${service.agency} sekitar ${service.estimatedTime}.`,
+            },
+          },
+          {
+            "@type": "Question",
+            name: `Apakah ${service.shortName} bisa diurus secara online?`,
+            acceptedAnswer: {
+              "@type": "Answer",
+              text:
+                onlineSteps.length > 0
+                  ? `Ya, sebagian atau seluruh tahap pendaftaran ${service.shortName} dapat dimulai secara online (${onlineSteps[0].title}). Lihat detail langkah online vs datang langsung di panduan ini.`
+                  : `Pengurusan ${service.shortName} umumnya memerlukan kehadiran langsung atau verifikasi fisik di kantor ${service.agency} setempat.`,
+            },
+          },
+        ],
       },
     ],
   };
